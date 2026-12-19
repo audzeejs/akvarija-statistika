@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><title>Akvārija statistika</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
+<button type="button" class="action update-banner" id="availableUpdate" hidden></button>
+<section id="gate">
+<img src="icons/stats-128.png" width="72" height="72" alt="">
+<h2>Pieslēdzies ar Twitch</h2>
+<p>Lai sāktu uzskaiti un redzētu savu statistiku citās ierīcēs, pieslēdzies ar spēlē izmantoto kontu.</p>
+<button class="action" id="connect">Savienoties ar Twitch</button>
+<details><summary>Ko sinhronizēsim?</summary>Pēc pieslēgšanās uz mūsu serveri nosūtīsim arī iepriekšējo statistiku un spēles darījumus par 30 dienām, kā arī rēķinus par 90 dienām. Serveris līdz 30 dienām glabā arī versiju un aktivitātes dienas. Administrators redz tavu Twitch vārdu, sesijas statusu, pieslēgšanās laiku, versiju un saglabāto datu veidus. Pārlūkā paliek datu kopija.</details>
+</section>
+<main hidden>
+<nav class="menu" aria-label="Sadaļas">
+<button id="history"><span aria-hidden="true">📊</span>Statistika</button>
+<button id="journal"><span aria-hidden="true">💰</span>Finanses</button>
+<button id="bills"><span aria-hidden="true">🧾</span>Rēķini</button>
+<button id="settings"><span aria-hidden="true">⚙️</span>Iestatījumi</button>
+</nav>
+<section id="settingsView" hidden>
+<div class="setting-panel" hidden id="adminPanel"><button class="action" id="admin">🛡️ Administratora panelis ↗</button></div>
+<div class="setting-panel"><h2>Mans konts</h2><p id="who"></p><p id="when"></p><button class="action" id="logout">Atvienot kontu</button><details><summary>Par datu glabāšanu</summary>Sinhronizējam 30 dienu statistiku un finanšu žurnālu, kā arī 90 dienu rēķinus. Twitch vārds un pēdējās pieslēgšanās laiks serverī saglabājas, kamēr ir reģistrācija vai spēles dati. Atvienojot kontu, uzskaite apstājas. Datu kopijas pārlūkā un serverī saglabājas.</details></div>
+<div class="setting-panel"><label class="check"><input type="checkbox" id="dailyVisible" checked disabled>Rādīt dienas statistiku spēlē</label>
+<div class="hud-size">
+<label for="hudScale">Joslas izmērs</label>
+<output for="hudScale" id="hudPercent">100 %</output>
+<button type="button" id="hudReset" title="Atjaunot sākotnējo izmēru">Atiestatīt</button>
+<input id="hudScale" type="range" min="60" max="160" step="5" value="100">
+</div></div>
+<div class="setting-panel"><details class="tracking-help"><summary>Kā darbojas automātiskā uzskaite?</summary>Ja spēle ir atvērta vairākās cilnēs vai ierīcēs, darbības uzskaita tikai tajā cilnē, kurā pašlaik spēlē. Sinhronizēto statistiku vari skatīt visās ierīcēs.</details></div>
+<div class="setting-panel" id="dataPanel" hidden><details>
+<summary>Datu pārvaldība</summary>
+<p>Dzēš statistiku, darījumus, rēķinus un konta ierakstu no servera un dzēš kopiju šajā pārlūkā. Tas atvienos visas ierīces. Citās ierīcēs vecā kopija tiks dzēsta, kad pieslēgsies ar jaunāko versiju.</p>
+<p>Rezerves kopijas rotē katru dienu un tiek glabātas aptuveni 7 dienas. Serveris patur tehnisku dzēšanas atzīmi, lai veca kopija datus nesinhronizētu atpakaļ.</p>
+<button type="button" class="action" id="erase">Dzēst manus datus</button>
+</details></div>
+<div class="setting-panel" hidden id="legacy"><button class="action" id="claim" hidden>Piesaistīt manu veco vēsturi</button></div>
+</section>
+<section id="reportView" hidden><iframe id="report" title="Statistikas pārskats" src="about:blank"></iframe></section>
+</main>
+<footer id="footer"><div id="status" role="status">Ielādē…</div><button id="sync" hidden class="icon-btn" title="Sinhronizēt tagad" aria-label="Sinhronizēt tagad">↻</button></footer>
+<script src="popup.js"></script><script src="updates.js"></script></body></html>

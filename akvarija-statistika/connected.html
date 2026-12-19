@@ -1,0 +1,25 @@
+<!doctype html><html lang="lv"><meta charset="utf-8">
+<title>Akvārija statistika</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at bottom,#222e4c,transparent 70%),#151426;color:#f6f5ff;font:15px/1.45 system-ui;padding:16px}
+main{width:min(390px,100%);background:#201e36;border:1px solid #393752;border-radius:20px;text-align:center;padding:30px 24px;box-shadow:0 12px 40px #09091c55}
+header{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700}
+svg{display:block;margin:28px auto 16px;width:62px;background:#193d3b;border-radius:50%;color:#60e5ac}
+path{stroke-dasharray:55;animation:draw .45s ease-out}
+@keyframes draw{from{stroke-dashoffset:55}}
+h1{font-size:22px;margin:12px 0}p{color:#d8d6ea;margin:10px auto 18px;max-width:290px}
+strong{display:inline-block;background:#372655;border:1px solid #634496;border-radius:24px;padding:6px 18px;overflow-wrap:anywhere;max-width:100%}
+strong:before{content:'●';color:#b48aff;margin-right:8px}
+footer{font-size:13px;color:#c0bed4;margin:25px 0 12px}
+aside{background:#38364f;height:4px;border-radius:5px;overflow:hidden}
+div{height:100%;background:#65dccc;transform-origin:left;animation:drain 3s linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+[hidden]{display:none}@media(prefers-reduced-motion:reduce){path,div{animation:none}aside{display:none}}
+</style>
+<main aria-live="polite">
+<header><img src="icons/stats-48.png" width="26" alt="">Akvārija statistika</header>
+<svg hidden viewBox="0 0 64 64"><path d="M16 33l11 11 22-24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1>Pārbaudām savienojumu…</h1>
+<p></p><strong hidden></strong>
+<footer></footer><aside hidden><div></div></aside>
+</main><script src="connected.js"></script></html>

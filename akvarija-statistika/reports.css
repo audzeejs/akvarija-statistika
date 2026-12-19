@@ -1,0 +1,39 @@
+.records{display:none}
+[data-report] table tbody tr:hover{background:#ffffff09}
+[data-report] table th{position:sticky;top:0;background:#211e35;z-index:1}
+[data-report] table th,[data-report] table td{font-variant-numeric:tabular-nums}
+[data-report=history] table th{white-space:normal;font-size:12px}
+[data-report=history] table td:first-child{white-space:nowrap}
+[data-report=history] table td:last-child,[data-report=bills] table td:nth-child(4){font-weight:700}
+[data-report=history] table td:nth-child(6){color:#65dfac}
+[data-report=history] table td:nth-child(7){color:#fa95a5}
+@media(max-width:1150px){
+ body [data-report]>table{display:none!important}
+ body [data-report]{border:1px solid #49445e;border-radius:10px;overflow:hidden}
+ .records{display:block;background:#19162b;color:#f2effa;font:13px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+ .records details{margin:0;padding:0;border:0}
+ .record-line{display:grid;align-items:center;gap:5px;text-align:right;padding:10px 9px;list-style:none}
+ .record-line>*{min-width:0;overflow-wrap:anywhere}
+ .record-line>:first-child,.record-info>:nth-child(odd){text-align:left}
+ [data-report=history] .record-line{grid-template-columns: .85fr 1fr 1fr 1fr 10px}
+ [data-report=journal] .record-line{grid-template-columns:minmax(0,1fr) 58px minmax(54px,21%) 10px}
+ [data-report=bills] .record-line{grid-template-columns:1.75fr 1fr 1fr 10px}
+ [data-report=devices] .record-line{grid-template-columns:1fr 15% 21% 22%}
+ .records>.record-line+.record-line,.records>*+details{border-top:1px solid #353149}
+ .records summary{cursor:pointer;min-height:40px}
+ .records summary::-webkit-details-marker{display:none}
+ .records summary:hover,.records details[open] summary{background:#25354b}
+ .records summary:focus-visible{outline:2px solid #5bd6ef;outline-offset:-2px}
+ .records .caption,.subhead{background:#242038;color:#c9c4df;font-weight:600;font-size:11px;padding-block:7px}
+ .toggle-mark{color:#8edcf0;font:20px/1 system-ui;text-align:center}
+ details[open] .toggle-mark{transform:rotate(90deg)}
+ .records small{display:block;font-size:11px}
+ .record-info{display:grid;grid-template-columns:1fr minmax(0,45%);gap:5px 8px;padding:10px 12px;color:#ccc8df;background:#211e35;text-align:right;font-size:12px;overflow-wrap:anywhere}
+ .record-info b{color:#faf8ff;font-weight:550}
+ .records .gain,.records .positive{color:#62e1ac}
+ .records .cost,.records .negative{color:#fa92a4}
+ .records .power{color:#ffda80}
+ .records .savings{color:#95d8ff}
+ .records .clock{font-size:11px;color:#c2bfd8}
+ .no-data{padding:14px;color:#c2bfd8;text-align:center}
+}
