@@ -1,0 +1,29 @@
+# Versiju vēsture
+
+## 2.0 beta · 19.12.2026.
+
+Pirmā publiskā beta. Vienkāršots maka izmaiņu skaidrojums un pastiprināta paplašinājuma aizsardzība.
+
+## v1.99.19 · 18.12.2026.
+
+Uzskaite turpinās, ja pārslēdzies uz citu logu un spēles cilne paliek redzama. Makšķerēšanas samaksu var nolasīt uzreiz no loma rezultāta.
+
+## v1.99.18 · 18.12.2026.
+
+Spēles joslā vari redzēt aptuveno bilanci pēc uzskaites pauzes. Sadaļā “Finanses” redzams maka starpības aprēķins.
+
+## v1.99.16 · 17.12.2026.
+
+Monētas iezīmē naudas summas joslas apakšējā rindā. Labota kļūda pēc paplašinājuma pārlādēšanas.
+
+## v1.99.14
+
+Statistikas joslas izmēra slīdnis no 60% līdz 160%.
+
+## v1.99.13
+
+Atverot aktivitāti, spēles dienas skaitītājs palīdz papildināt zivju, picu un akmeņu skaitu.
+
+## v1.99.12
+
+Paziņojums paplašinājumā par jaunākas versijas pieejamību.
