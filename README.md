@@ -12,7 +12,11 @@ Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](h
 
 ## Kā lasīt spēles joslu?
 
-Augšējā rindā redzi zivju, picu, akmeņu un pacientu skaitu, kā arī dienas ienākumus, izdevumus un bilanci. Apakšējā rindā zem katra darba redzi nopelnīto spēles naudu. Ja pie zivs augšā ir 2 un apakšā 20, par divām zivīm esi nopelnījis 20 monētas.
+![Spēles joslas piemērs ar dienas darbu skaitu, peļņu, bilanci un rēķiniem](docs/josla.webp)
+
+**Kāpēc pie zivs ir divi skaitļi?** Otrajā rindā redzi, cik esi paveicis, bet trešajā – cik par to nopelnīji. Piemērā noķertas **48 zivis** un par tām saņemtas **1200 monētas**.
+
+Dienas bilance ir ienākumi mīnus izdevumi. Piemērā 3000 − 800 = **+2200**. Krājkonta izmaiņas redzamas atsevišķi. Pie ⚡ pirmā summa ir par elektrību, otrā – par apsaimniekošanu.
 
 Joslas izmēru vari mainīt iestatījumos. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
 
