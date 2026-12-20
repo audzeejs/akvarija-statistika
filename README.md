@@ -32,7 +32,7 @@ Joslas izmēru vari mainīt iestatījumos. Lai atjaunotu rēķinu summas, spēle
    | Brave | `brave://extensions` |
    | Opera · saderība vēl jātestē | `opera:extensions` |
 
-3. Ieslēdz **Developer mode**, izvēlies **Load unpacked** un norādi mapi `akvarija-statistika`, kurā atrodas `manifest.json`.
+3. Ieslēdz **Developer mode**, nospied **Load unpacked** un izvēlies atarhivēto mapi `akvarija-statistika`.
 4. Atver paplašinājumu, pieslēdzies ar spēlē izmantoto Twitch kontu un spēles cilnē nospied **F5**.
 
 <details>
