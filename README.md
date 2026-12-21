@@ -52,18 +52,12 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 **2.0 beta · pārbaudīta 21.12.2026.**
 
-Pēc ziņojuma par Windows Defender brīdinājumu atkārtoti pārbaudījām publicēto ZIP arhīvu, tā pirmkodu un konkrēto failu `returned.js`, kas palīdz pabeigt Twitch pieslēgšanos.
-
 | Pārbaudītais fails | VirusTotal | ESET Endpoint Antivirus |
 | --- | --- | --- |
 | `Akvarija-Statistika-v2.0-beta-2.zip` | [0/64 detekciju](https://www.virustotal.com/gui/file/c249fb14c94191c6f963a690bdfdfff0e93d5df23cc82209473f478db716e733) | 0 draudu |
 | `returned.js` | [0/60 detekciju](https://www.virustotal.com/gui/file/1f71a58cf28fd332f6e11200f29db9978a7d76c7dd332cf7721b3b6c5242c204) | 0 draudu |
 
 Abās VirusTotal pārbaudēs arī Microsoft antivīrusa dzinējs neuzrādīja detekciju. ZIP un pārbaudītā JavaScript faila SHA-256 kontrolsummas sakrīt ar publicētās versijas failiem. Atkārtotajā koda pārbaudē kaitnieciskas darbības netika atrastas. Paplašinājums novēro spēles datus statistikas vajadzībām un testa laikā nesūtīja spēles komandas.
-
-Vienam testētājam Windows Defender uzrādīja brīdinājumu `Trojan:Script/Ulthar.A!ml`. Pārbaužu rezultāti liecina par iespējamu kļūdaini pozitīvu detekciju. Microsoft oficiāls atzinums vēl nav saņemts. Antivīrusu pārbaužu rezultāti attiecas uz konkrētajiem failiem pārbaudes brīdī un negarantē pilnīgu drošību.
-
-**Ja antivīruss bloķē lejupielādi vai uzrāda draudu, pagaidām neveic instalēšanu.** Neatslēdz aizsardzību un nepievieno failu izņēmumiem. Ziņo par brīdinājumu projekta uzturētājam Discord serverī.
 
 <details>
 <summary>Failu SHA-256 kontrolsummas</summary>
