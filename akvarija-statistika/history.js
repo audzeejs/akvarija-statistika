@@ -10,7 +10,7 @@ function renderCompact(){
  const totalFor=key=>data.reduce((sum,row)=>sum+n(row[key]),0);
  for(const [key,id,income,limit] of [
   ['fish','Fish','fishIncome',100],['pizza','Pizza','pizzaIncome',100],
-  ['mine','Mine','mineIncome',120],['hospitalCount','Hospital','hospitalNet',100]
+  ['mine','Mine','mineIncome',100],['hospitalCount','Hospital','hospitalNet',100]
  ]){
   const count=document.getElementById('count'+id),money=document.getElementById('net'+id);
   const unknown=id==='Hospital'&&period!=='day'&&!data.some(row=>row.hospitalKnown);

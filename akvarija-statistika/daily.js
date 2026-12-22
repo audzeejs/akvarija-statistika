@@ -81,7 +81,7 @@ function renderBillHud(){
  fields.billPanel.title=label;fields.billPanel.setAttribute('aria-label',label);
  fields.bill_electric.parentElement.setAttribute('aria-label','Elektrība '+billAmount.format(b.electric));fields.bill_management.parentElement.setAttribute('aria-label','Apsaimniekošana '+billAmount.format(b.management));
 }
-const dailyLimits=Object.freeze({fish:100,pizza:100,mine:120,hospitalCount:100});
+const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100});
 function limitClass(k,n,waiting=false){if(waiting||!Object.hasOwn(dailyLimits,k)||!Number.isFinite(n))return '';const limit=dailyLimits[k];return n>=limit?'limit-done':n>=limit-10?'limit-near':'';}
 let hudPercent=100;
 function resizeHud(){

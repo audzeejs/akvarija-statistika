@@ -1,5 +1,9 @@
 # Versiju vēsture
 
+## 2.0.1 beta · 22.12.2026.
+
+Akmeņu dienas limits pielāgots spēles izmaiņām: 100 akmeņi. Brīdinājums no 90 akmeņiem, sasniegts limits no 100 akmeņiem gan spēles joslā, gan dienas statistikā. Iepriekšējo dienu dati paliek nemainīgi.
+
 ## 2.0 beta · 19.12.2026.
 
 Pirmā publiskā beta. Vienkāršots maka izmaiņu skaidrojums un pastiprināta paplašinājuma aizsardzība.

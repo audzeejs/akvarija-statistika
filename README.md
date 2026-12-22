@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0 beta
+# Akvārija statistika · 2.0.1 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0-beta-2.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.1 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.1-beta.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -50,22 +50,23 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-**2.0 beta · pārbaudīta 21.12.2026.**
+**2.0.1 beta · pārbaudīta 22.12.2026.**
 
 | Pārbaudītais fails | VirusTotal | ESET Endpoint Antivirus |
 | --- | --- | --- |
-| `Akvarija-Statistika-v2.0-beta-2.zip` | [0/64 detekciju](https://www.virustotal.com/gui/file/c249fb14c94191c6f963a690bdfdfff0e93d5df23cc82209473f478db716e733) | 0 draudu |
-| `returned.js` | [0/60 detekciju](https://www.virustotal.com/gui/file/1f71a58cf28fd332f6e11200f29db9978a7d76c7dd332cf7721b3b6c5242c204) | 0 draudu |
+| `Akvarija-Statistika-v2.0.1-beta.zip` | [0/66 detekciju](https://www.virustotal.com/gui/file/363a9e46f9b82577436eb3e049d04ca32fff043f00af59cef41f966067fec5ee) | — |
+| `Akvarija-Statistika-v2.0-beta-2.zip` (21.12.2026.) | [0/64 detekciju](https://www.virustotal.com/gui/file/c249fb14c94191c6f963a690bdfdfff0e93d5df23cc82209473f478db716e733) | 0 draudu |
+| `returned.js` (21.12.2026., fails nav mainīts) | [0/60 detekciju](https://www.virustotal.com/gui/file/1f71a58cf28fd332f6e11200f29db9978a7d76c7dd332cf7721b3b6c5242c204) | 0 draudu |
 
-Abās VirusTotal pārbaudēs arī Microsoft antivīrusa dzinējs neuzrādīja detekciju. ZIP un pārbaudītā JavaScript faila SHA-256 kontrolsummas sakrīt ar publicētās versijas failiem. Atkārtotajā koda pārbaudē kaitnieciskas darbības netika atrastas. Paplašinājums novēro spēles datus statistikas vajadzībām un testa laikā nesūtīja spēles komandas.
+VirusTotal pārbaudēs arī Microsoft antivīrusa dzinējs neuzrādīja detekciju. ZIP un pārbaudītā JavaScript faila SHA-256 kontrolsummas sakrīt ar publicētās versijas failiem. Atkārtotajā koda pārbaudē kaitnieciskas darbības netika atrastas. Paplašinājums novēro spēles datus statistikas vajadzībām un testa laikā nesūtīja spēles komandas.
 
 <details>
 <summary>Failu SHA-256 kontrolsummas</summary>
 
-ZIP arhīvs
+ZIP arhīvs (2.0.1 beta)
 
 ```text
-c249fb14c94191c6f963a690bdfdfff0e93d5df23cc82209473f478db716e733
+363a9e46f9b82577436eb3e049d04ca32fff043f00af59cef41f966067fec5ee
 ```
 
 `returned.js`
@@ -76,7 +77,7 @@ c249fb14c94191c6f963a690bdfdfff0e93d5df23cc82209473f478db716e733
 
 </details>
 
-Turpmāk jaunajām publiskajām versijām plānots atkārtot failu integritātes un antivīrusu pārbaudes un publicēt attiecīgās saites.
+Jaunajai versijai veikta VirusTotal pārbaude. Atsevišķa ESET pārbaude 2.0.1 ZIP arhīvam vēl nav veikta. Turpmāk publicēsim attiecīgās versijas pārbaužu rezultātus.
 
 ## Dati un atbalsts
 
