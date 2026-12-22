@@ -1,4 +1,4 @@
-importScripts('preview.js','reconciliation.js','profiles.js','journal.js','mine-income.js','income.js','bills-store.js');
+importScripts('message-policy.js','preview.js','reconciliation.js','profiles.js','journal.js','mine-income.js','income.js','bills-store.js');
 const DRIVE_CACHE='akvDriveCacheV1';
 const KEY='akvDailyStats', STATE='akvSyncDeviceV1', HISTORY='akvHistoryV1', STATUS='akvSyncStatusV1', TRACK='akvTrackHere', PREFIX='akvDeviceV1:';
 const MODE='akvTrackingModeV1';
@@ -40,9 +40,9 @@ if(cache.walletKey!==key){
  cache.estimate=walletEstimate(cache.timeline,samples,day());
 }
 const today={day:day(),walletEstimate:cache.estimate,fishCapped,...row(history[day()]),hospitalCount:history[day()]?.hospitalCount||0,hospitalNet:history[day()]?.hospitalNet||0,hospitalKnown:history[day()]?.hospitalKnown===true,...Object.fromEntries(incomeFields.map(k=>[k,history[day()]?.[k]||0])),incomeMismatch:history[day()]?.incomeMismatch===true};await store.set({[KEY]:today,[HISTORY]:history});return {today,history,devices:Object.keys(all).filter(id=>id!==correctionSource).length};}
-function validateDays(days){if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error('Nepareizs dienu formāts.');for(const [d,r] of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d||d>day()||!r||typeof r!=='object'||!REQUIRED_FIELDS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||!['savedIn','savedOut',...WS_FIELDS].every(k=>r[k]===undefined||Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Nederīgi dati datumam '+d);}return trim(days);}
+function validateDays(days){if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error('Nepareizs dienu formāts.');for(const [d,r] of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d||d>day()||!r||typeof r!=='object'||!REQUIRED_FIELDS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||!['savedIn','savedOut',...WS_FIELDS].every(k=>r[k]===undefined||Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Nederīgi dati datumam '+d);if(r.hospital!==undefined&&(!hospitalSnapshot(r.hospital)||r.hospital.account!==player))throw Error('Nederīgi slimnīcas vai sveša konta dati.');}return trim(days);}
 async function importBackup(s,data){let incoming;if(data?.format==='akvarija-statistika-backup'&&data.schema===1){if(!Array.isArray(data.records)||!data.records.length||data.records.length>100)throw Error('Nepareizs ierīču ierakstu skaits.');incoming=data.records;}else throw Error("Neatpazīts kopijas formāts.");
-const clean=Object.create(null);for(const rec of incoming){if(Object.values(rec?.days||{}).some(r=>r?.hospital&&r.hospital.account!==player))throw Error('Sveša konta dati.');if(!validId(rec?.id))throw Error('Nederīgs ierīces identifikators.');clean[rec.id]=mergeDays(clean[rec.id],validateDays(rec.days));}if(!Object.values(clean).some(d=>Object.keys(d).length))throw Error('Failā nav datu pēdējo 30 dienu periodam.');const archive=await readArchive();const known=await records(s);let count=0;for(const [id,days] of Object.entries(clean)){if(!Object.keys(days).length)continue;const combined=mergeDays(known[id],days);if(id===s.id){const next=mergeDays(s.days,combined);if(JSON.stringify(next)!==JSON.stringify(s.days)){s.days=next;s.dirty=true;count++;}}else if(JSON.stringify(combined)!==JSON.stringify(mergeDays(known[id],{}))){archive[id]={days:mergeDays(archive[id]?.days,combined),pending:true};count++;}}await store.set({[ARCHIVE]:archive,[STATE]:s});return count;}
+const clean=Object.create(null);for(const rec of incoming){if(!validId(rec?.id))throw Error('Nederīgs ierīces identifikators.');const days=validateDays(rec.days);clean[rec.id]=mergeDays(clean[rec.id],days);}if(!Object.values(clean).some(d=>Object.keys(d).length))throw Error('Failā nav datu pēdējo 30 dienu periodam.');const archive=await readArchive();const known=await records(s);let count=0;for(const [id,days] of Object.entries(clean)){if(!Object.keys(days).length)continue;const combined=mergeDays(known[id],days);if(id===s.id){const next=mergeDays(s.days,combined);if(JSON.stringify(next)!==JSON.stringify(s.days)){s.days=next;s.dirty=true;count++;}}else if(JSON.stringify(combined)!==JSON.stringify(mergeDays(known[id],{}))){archive[id]={days:mergeDays(archive[id]?.days,combined),pending:true};count++;}}await store.set({[ARCHIVE]:archive,[STATE]:s});return count;}
 // A confirmed pair from one social message. Shared-bank-only changes are not wallet earnings.
 function balanceKind(msg,b){
  const delta=msg.balance-b.balance;
@@ -88,7 +88,7 @@ async function update(msg,sender,receivedAt,game){
   if(msg.type==='akvSyncInfo')return {mode:trackingMode(await rawLocal.get([MODE,TRACK])),history:{},devices:0};
   throw Error('Vispirms atver spēli.');
  }
- if(game&&msg.type==='profile199'&&activeId!==player&&(!activeId||msg.focused))await rawLocal.set({[ACTIVE]:player});
+ if(game&&msg.type==='profile199'&&activeId!==player&&(!activeId||msg.focused===true))await rawLocal.set({[ACTIVE]:player});
  const cfg=await readCloud();
  if(!allowed(cfg,player)){
   if(game)return {ignored:true};
@@ -97,7 +97,7 @@ async function update(msg,sender,receivedAt,game){
  }
  if(game&&!['profile199','akvDailyGet','akvWsReset195'].includes(msg.type)){
   const grant=grants.get(sender.documentId);
-  if(!msg.focused||grant?.account!==player||receivedAt>=grant.end)return {ignored:true};
+  if(msg.focused!==true||grant?.account!==player||receivedAt>=grant.end)return {ignored:true};
  }
  let pending=false;
  if(msg.type==='profile199'||msg.type==='claim199'||msg.type==='akvSyncInfo'){
@@ -198,7 +198,7 @@ let changed=false,wsAccepted=false,balanceAccepted=false;let journalNext=null;le
    }
   }
  }
-if(msg.type==='akvExportBackup'){const all=await records(s);return {format:'akvarija-statistika-backup',account:player,schema:1,version:'1.99.3',createdAt:new Date().toISOString(),records:Object.entries(all).map(([id,days])=>({id,days}))};}
+if(msg.type==='akvExportBackup'){const all=await records(s);return {format:'akvarija-statistika-backup',account:player,schema:1,version:chrome.runtime.getManifest().version,createdAt:new Date().toISOString(),records:Object.entries(all).map(([id,days])=>({id,days}))};}
 if(msg.type==='akvImportBackup'){if(msg.data?.account!==player)throw Error("Kopija nav piesaistīta šim kontam.");importedCount=await importBackup(s,msg.data);changed=true;}
 if(changed)await store.set(journalNext===null?{[STATE]:s}:{[STATE]:s,[JOURNAL_OWN]:journalNext});
  if(journalNext!==null){
@@ -218,13 +218,10 @@ if(changed)await store.set(journalNext===null?{[STATE]:s}:{[STATE]:s,[JOURNAL_OW
  if(game)return {...view.today,wsAccepted,balanceAccepted,account:player};
  return {...view,mode:currentMode,account:player,pending,importedCount};
 }
-const gameTypes=['akvDayCount','profile199','akvDailyGet','akvWsReset195','akvDailyBalance','akvWsActivity189','akvHospital190','akvBillsObserve','akvBillsWireStatus'];const ownTypes=['akvSyncInfo','akvImportBackup','akvExportBackup','claim199','akvJournalGet','akvBillsGet'];
-
 const rawLocal=chrome.storage.local;
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
- const url=sender.url||sender.tab?.url||'';
- const game=gameTypes.includes(msg?.type)&&url.startsWith('https://akvarijs.uzkapajam.lv/');
- if(!game&&!(ownTypes.includes(msg?.type)&&url.startsWith(chrome.runtime.getURL(''))))return;
+ const game=GAME_MESSAGES.has(msg?.type)&&gameSender(sender);
+ if(!game&&!ownMessage(sender,msg?.type))return;
  const received=Date.now();
  run(()=>update(msg,sender,received,game)).then(reply,e=>reply({error:String(e.message||e)}));return true;
 });

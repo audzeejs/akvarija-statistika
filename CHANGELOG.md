@@ -1,5 +1,9 @@
 # Versiju vēsture
 
+## 2.0.2 beta · 22.12.2026.
+
+Pastiprināta paplašinājuma iekšējo ziņojumu, Twitch autorizācijas un API pieprasījumu validācija. Noņemta autorizācijas lapas satura īslaicīga paslēpšana. Testa versija aizstāj iepriekšējo ZIP; Microsoft atzinums vēl tiek gaidīts.
+
 ## 2.0.1 beta · 22.12.2026.
 
 Akmeņu dienas limits pielāgots spēles izmaiņām: 100 akmeņi. Brīdinājums no 90 akmeņiem, sasniegts limits no 100 akmeņiem gan spēles joslā, gan dienas statistikā. Iepriekšējo dienu dati paliek nemainīgi.

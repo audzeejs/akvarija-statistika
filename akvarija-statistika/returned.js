@@ -1,12 +1,11 @@
-if(location.pathname==='/auth/'&&!location.search){
- const mask=document.createElement('style');
- mask.textContent='html{background:#161528}body{visibility:hidden}';
- document.documentElement.append(mask);
- setTimeout(()=>mask.remove(),3500);
- document.addEventListener('DOMContentLoaded',async()=>{
-  try{
-   if(document.querySelector('a[href="/auth/logout"]'))
-    await chrome.runtime.sendMessage({cloud:'returned'});
-  }finally{mask.remove()}
- },{once:true});
+// Observe only the project's exact authorization result page.
+if (location.pathname === '/auth/' && !location.search && !location.hash) {
+ document.addEventListener('DOMContentLoaded', async () => {
+  if (!document.querySelector('a[href="/auth/logout"]')) return;
+  try {
+   await chrome.runtime.sendMessage({cloud: 'returned'});
+  } catch {
+   // Leave the actual authorization result visible if the extension is unavailable.
+  }
+ }, {once: true});
 }

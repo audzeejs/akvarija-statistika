@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0.1 beta
+# Akvārija statistika · 2.0.2 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0.1 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.1-beta.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.2 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.2-beta.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -50,19 +50,15 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-**2.0.1 beta · pārbaudīta 22.12.2026.**
+**2.0.2 beta · testa versija (22.12.2026.).**
 
-| Pārbaudītais fails | VirusTotal |
-| --- | --- |
-| `Akvarija-Statistika-v2.0.1-beta.zip` | [0/66 detekciju](https://www.virustotal.com/gui/file/363a9e46f9b82577436eb3e049d04ca32fff043f00af59cef41f966067fec5ee) |
-
-Arī Microsoft antivīrusa dzinējs neuzrādīja detekciju.
+Pastiprināta iekšējo ziņojumu un autorizācijas pārbaude. Sākotnējā pārbaudē izstrādātāja datorā Microsoft Defender vairs neuzrādīja brīdinājumu. Microsoft oficiālais atzinums vēl tiek gaidīts; neatkarīga drošības pārbaude šai versijai nav pabeigta.
 
 <details>
 <summary>ZIP faila SHA-256 kontrolsumma</summary>
 
 ```text
-363a9e46f9b82577436eb3e049d04ca32fff043f00af59cef41f966067fec5ee
+e69f2e0e6fbd919edc3beedbee94eb2b8d4c8424e9cf8a9900be8fb089964e28
 ```
 
 </details>

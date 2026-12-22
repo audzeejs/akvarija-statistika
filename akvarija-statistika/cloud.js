@@ -1,8 +1,10 @@
-const API='https://akvastats.vps.webdock.cloud/api/v1/',CLOUD='akvCloud1993';
+const API=STATS_ORIGIN+'/api/v1/',CLOUD='akvCloud1993';
+const API_ROUTES=new Set(['me','sync','details','lease','logout','erase']);
 const accountNow=async()=> (await rawLocal.get(ACTIVE))[ACTIVE];
 const readCloud=async()=> (await rawLocal.get(CLOUD))[CLOUD]||{};
 const allowed=(cfg,id)=>validPlayer(id)&&cfg?.id===id&&!!cfg.login&&Date.now()<cfg.until;
 async function api(path,id,body,cursor){
+ if(!API_ROUTES.has(path))throw Error('Nederīgs API ceļš.');
  const headers={};
  if(id){
   const key='akvEpoch/'+id;
@@ -122,20 +124,18 @@ async function exchange(action){
  }
 }
 chrome.runtime.onMessage.addListener((m,from,reply)=>{
- if(from.url?.startsWith('https://akvastats.vps.webdock.cloud/auth/')&&m?.cloud==='returned'){
+ if(authReturnSender(from)&&m?.cloud==='returned'){
   (async()=>{
    const tab=from.tab?.id;
    const {loginTab}=await chrome.storage.session.get('loginTab');
-   if(tab!==loginTab||!Number.isInteger(tab)){
-    await synchronize();return reply({ok:true});
-   }
+   if(tab!==loginTab||!Number.isInteger(tab))return reply({ok:false});
    await chrome.storage.session.remove('loginTab');
    await chrome.tabs.update(tab,{url:chrome.runtime.getURL('connected.html')});
    await synchronize('returned');
    reply({ok:true});
   })().catch(()=>reply({ok:false}));return true;
  }
- if(from.url!==chrome.runtime.getURL('popup.html')||!['connect','sync','logout','erase'].includes(m?.cloud))return;
+ if(!extensionPage(from,'popup.html')||!['connect','sync','logout','erase'].includes(m?.cloud))return;
  (async()=>{
   if(m.cloud==='connect'){
    const id=await accountNow();
@@ -227,12 +227,13 @@ async function syncDetails(id){
 // A document owns its grant only until the conservative local deadline.
 const grants=new Map();
 chrome.runtime.onMessage.addListener((m,from,reply)=>{
- if(m?.type!=='lease195'||!from.documentId||!from.url?.startsWith('https://akvarijs.uzkapajam.lv/'))return;
+ if(m?.type!=='lease195'||!gameSender(from))return;
  const doc=from.documentId,account=m.account;
  (async()=>{
   if(!allowed(await readCloud(),account))return {end:0};
   const started=Date.now(),token=m.token;
-  if(!/^[a-f0-9-]{36}$/.test(token))return {end:0};
+  if(typeof token!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.test(token)||
+     (m.release!==undefined&&typeof m.release!=='boolean'))return {end:0};
   if(m.release&&grants.get(doc)?.token===token)grants.delete(doc);
   const r=await api('lease',account,{op:m.release?'release':'take'},token);
   if(m.release)return {end:0};
