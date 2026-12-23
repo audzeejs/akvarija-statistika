@@ -56,9 +56,7 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 | --- | --- |
 | `Akvarija-Statistika-v2.0.2-beta.zip` | [0/65 detekciju](https://www.virustotal.com/gui/file/e69f2e0e6fbd919edc3beedbee94eb2b8d4c8424e9cf8a9900be8fb089964e28) |
 
-Neviens no 65 antivīrusu dzinējiem, kas pārbaudīja ZIP arhīvu, neuzrādīja apdraudējumu, tostarp Microsoft, ESET, Bitdefender un Malwarebytes. Arī izstrādātāja datorā Microsoft Defender vairs neuzrāda brīdinājumu, un paplašinājuma funkcijas darbojas.
-
-Pārbaudītā ZIP faila kontrolsumma sakrīt ar GitHub publicētā faila kontrolsummu. Antivīrusu pārbaude nav absolūta drošības garantija; Microsoft atsevišķais oficiālais atzinums vēl tiek gaidīts.
+Neviens no 65 antivīrusu dzinējiem, kas pārbaudīja ZIP arhīvu, neuzrādīja apdraudējumu, tostarp Microsoft, ESET, Bitdefender un Malwarebytes.
 
 <details>
 <summary>ZIP faila SHA-256 kontrolsumma</summary>
