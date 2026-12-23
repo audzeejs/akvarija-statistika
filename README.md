@@ -50,9 +50,15 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-**2.0.2 beta · testa versija (22.12.2026.).**
+**✅ 2.0.2 beta · VirusTotal pārbaude veiksmīga (23.12.2026.).**
 
-Pastiprināta iekšējo ziņojumu un autorizācijas pārbaude. Sākotnējā pārbaudē izstrādātāja datorā Microsoft Defender vairs neuzrādīja brīdinājumu. Microsoft oficiālais atzinums vēl tiek gaidīts; neatkarīga drošības pārbaude šai versijai nav pabeigta.
+| Pārbaudītais fails | VirusTotal |
+| --- | --- |
+| `Akvarija-Statistika-v2.0.2-beta.zip` | [0/65 detekciju](https://www.virustotal.com/gui/file/e69f2e0e6fbd919edc3beedbee94eb2b8d4c8424e9cf8a9900be8fb089964e28) |
+
+Neviens no 65 antivīrusu dzinējiem, kas pārbaudīja ZIP arhīvu, neuzrādīja apdraudējumu, tostarp Microsoft, ESET, Bitdefender un Malwarebytes. Arī izstrādātāja datorā Microsoft Defender vairs neuzrāda brīdinājumu, un paplašinājuma funkcijas darbojas.
+
+Pārbaudītā ZIP faila kontrolsumma sakrīt ar GitHub publicētā faila kontrolsummu. Antivīrusu pārbaude nav absolūta drošības garantija; Microsoft atsevišķais oficiālais atzinums vēl tiek gaidīts.
 
 <details>
 <summary>ZIP faila SHA-256 kontrolsumma</summary>
