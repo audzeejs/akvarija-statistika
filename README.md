@@ -18,7 +18,7 @@ Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](h
 
 Dienas bilance ir ienākumi mīnus izdevumi. Piemērā 3000 − 800 = **+2200**. Krājkonta izmaiņas redzamas atsevišķi. Pie ⚡ pirmā summa ir par elektrību, otrā – par apsaimniekošanu.
 
-Joslas izmēru vari mainīt iestatījumos. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
+Joslas izmēru vari mainīt iestatījumos. Sadaļā **Izskats** vari izvēlēties gaišo vai tumšo motīvu. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
 
 ## Uzstādīšana
 
