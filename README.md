@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0.2 beta
+# Akvārija statistika · 2.0.5 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0.2 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.2-beta.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.5 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.5-beta-SALASAMIBA.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -50,22 +50,9 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-**✅ 2.0.2 beta · VirusTotal pārbaude veiksmīga (23.12.2026.).**
+✅ **2.0.5 beta · VirusTotal pārbaude (25.12.2026.)**
 
-| Pārbaudītais fails | VirusTotal |
-| --- | --- |
-| `Akvarija-Statistika-v2.0.2-beta.zip` | [0/65 detekciju](https://www.virustotal.com/gui/file/e69f2e0e6fbd919edc3beedbee94eb2b8d4c8424e9cf8a9900be8fb089964e28) |
-
-Neviens no 65 antivīrusu dzinējiem, kas pārbaudīja ZIP arhīvu, neuzrādīja apdraudējumu, tostarp Microsoft, ESET, Bitdefender un Malwarebytes.
-
-<details>
-<summary>ZIP faila SHA-256 kontrolsumma</summary>
-
-```text
-e69f2e0e6fbd919edc3beedbee94eb2b8d4c8424e9cf8a9900be8fb089964e28
-```
-
-</details>
+**[0/59 detekciju](https://www.virustotal.com/gui/file/466be701d7b1f42125a259d0e93d47e512208d6092b53f39c229ac7cf5e83ed1)**
 
 ## Dati un atbalsts
 

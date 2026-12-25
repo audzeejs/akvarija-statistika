@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="lv"><head><meta charset="utf-8"><title>Akvārija statistika</title><link rel="stylesheet" href="popup.css"></head>
-<body>
-<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.2 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
+<html lang="lv"><head><meta charset="utf-8"><title>Akvārija statistika</title><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="theme.css"></head>
+<body class="popup">
+<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.5 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
 <button type="button" class="action update-banner" id="availableUpdate" hidden></button>
 <section id="gate">
 <img src="icons/stats-128.png" width="72" height="72" alt="">
@@ -18,6 +18,7 @@
 <button id="settings"><span aria-hidden="true">⚙️</span>Iestatījumi</button>
 </nav>
 <section id="settingsView" hidden>
+<div class="setting-panel appearance"><h2><label for="akvTheme">Izskats</label></h2><select id="akvTheme"><option value="dark">🌙 Tumšais motīvs</option><option value="light">☀️ Gaišais motīvs</option></select></div>
 <div class="setting-panel" hidden id="adminPanel"><button class="action" id="admin">🛡️ Administratora panelis ↗</button></div>
 <div class="setting-panel"><h2>Mans konts</h2><p id="who"></p><p id="when"></p><button class="action" id="logout">Atvienot kontu</button><details><summary>Par datu glabāšanu</summary>Sinhronizējam 30 dienu statistiku un finanšu žurnālu, kā arī 90 dienu rēķinus. Twitch vārds un pēdējās pieslēgšanās laiks serverī saglabājas, kamēr ir reģistrācija vai spēles dati. Atvienojot kontu, uzskaite apstājas. Datu kopijas pārlūkā un serverī saglabājas.</details></div>
 <div class="setting-panel"><label class="check"><input type="checkbox" id="dailyVisible" checked disabled>Rādīt dienas statistiku spēlē</label>
@@ -39,4 +40,4 @@
 <section id="reportView" hidden><iframe id="report" title="Statistikas pārskats" src="about:blank"></iframe></section>
 </main>
 <footer id="footer"><div id="status" role="status">Ielādē…</div><button id="sync" hidden class="icon-btn" title="Sinhronizēt tagad" aria-label="Sinhronizēt tagad">↻</button></footer>
-<script src="popup.js"></script><script src="updates.js"></script></body></html>
+<script src="theme.js"></script><script src="popup.js"></script><script src="updates.js"></script></body></html>

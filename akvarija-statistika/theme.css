@@ -1,0 +1,104 @@
+/* Warm light theme; all original dark-theme rules remain unchanged. */
+:root[data-akv-theme="light"]{
+ color-scheme:light;
+ --bg:#f4dfbf;--panel:#fff2dc;--line:#c39769;
+ --text:#432d20;--muted:#71543f;--green:#256541;--red:#a12e4b;--amber:#785400;
+ --wood:#d7a06b;--wood-deep:#93603a;--wood-light:#f6d8ad;--surface:#fff2dc;
+ --secondary:#f4dfc1;--hover:#f1ce9f;--link:#815021;--blue:#245d78;--focus:#99522c;
+ scrollbar-color:#af8158 #f4dfbf;
+}
+:root[data-akv-theme="light"] body{color:var(--text);background:var(--bg);scrollbar-color:#b08155 var(--bg)}
+:root[data-akv-theme="light"] body.popup{background:linear-gradient(145deg,#f7e5cd,#e2bb8b)}
+:root[data-akv-theme="light"] header{color:var(--text)}
+:root[data-akv-theme="light"] header small,
+:root[data-akv-theme="light"] p,
+:root[data-akv-theme="light"] small,
+:root[data-akv-theme="light"] #status,
+:root[data-akv-theme="light"] #pageInfo,
+:root[data-akv-theme="light"] th,
+:root[data-akv-theme="light"] details,
+:root[data-akv-theme="light"] .controls label{color:var(--muted)}
+:root[data-akv-theme="light"] button,
+:root[data-akv-theme="light"] select,
+:root[data-akv-theme="light"] input:not([type="checkbox"]):not([type="range"]),
+:root[data-akv-theme="light"] textarea{background:var(--surface);color:var(--text);border-color:var(--line)}
+:root[data-akv-theme="light"] input{accent-color:var(--wood-deep)}
+:root[data-akv-theme="light"] button:not(:disabled):hover{background:var(--hover)}
+:root[data-akv-theme="light"] :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:root[data-akv-theme="light"] .popup .menu{background:#e9c79e;border:1px solid #ac774c;box-shadow:0 1px 1px #9f70434d}
+:root[data-akv-theme="light"] .popup .menu button{background:#fff2dc99;border-color:transparent}
+:root[data-akv-theme="light"] .popup .menu button[aria-pressed=true]{background:linear-gradient(#fff5e3,#efc78f);border-color:#94613b;box-shadow:inset 0 -2px 0 #c8915c}
+:root[data-akv-theme="light"] .setting-panel,
+:root[data-akv-theme="light"] #gate,
+:root[data-akv-theme="light"] .card,
+:root[data-akv-theme="light"] .stat-cards>div{background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:0 1px 2px #94613b18}
+:root[data-akv-theme="light"] #gate p,
+:root[data-akv-theme="light"] .card span,
+:root[data-akv-theme="light"] .stat-cards>div{color:var(--muted)}
+:root[data-akv-theme="light"] .stat-cards strong{color:var(--text)}
+:root[data-akv-theme="light"] #gate #connect{background:#7f4ba4;color:#fff}
+:root[data-akv-theme="light"] #gate #connect:hover{background:#683887}
+:root[data-akv-theme="light"] .action{background:linear-gradient(#fbe8c7,#e9bd89);border-color:var(--wood-deep)}
+:root[data-akv-theme="light"] .action:not(:disabled):hover{background:var(--hover)}
+:root[data-akv-theme="light"] summary,
+:root[data-akv-theme="light"] a,
+:root[data-akv-theme="light"] #hospitalNote summary{color:var(--link)!important}
+:root[data-akv-theme="light"] .hud-size{border-color:var(--line)}
+:root[data-akv-theme="light"] #hudReset{background:var(--secondary);border-color:var(--line)}
+:root[data-akv-theme="light"] #hudReset:enabled:hover{background:var(--hover)}
+:root[data-akv-theme="light"] #hudScale{accent-color:var(--wood-deep)}
+:root[data-akv-theme="light"] .hud-size output{color:var(--wood-deep)}
+:root[data-akv-theme="light"] footer{border-color:var(--line)}
+:root[data-akv-theme="light"] .update-banner{color:var(--link);background:#f8e4b8;border-color:#bf955d}
+:root[data-akv-theme="light"] #who,
+:root[data-akv-theme="light"] #status.green,
+:root[data-akv-theme="light"] .positive,
+:root[data-akv-theme="light"] .records .gain,
+:root[data-akv-theme="light"] .records .positive,
+:root[data-akv-theme="light"] [data-report=history] table td:nth-child(6){color:var(--green)}
+:root[data-akv-theme="light"] #status.red,
+:root[data-akv-theme="light"] .negative,
+:root[data-akv-theme="light"] .records .cost,
+:root[data-akv-theme="light"] .records .negative,
+:root[data-akv-theme="light"] [data-report=history] table td:nth-child(7){color:var(--red)}
+:root[data-akv-theme="light"] .warn,
+:root[data-akv-theme="light"] #status.amber,
+:root[data-akv-theme="light"] .records .power{color:var(--amber)}
+:root[data-akv-theme="light"] .savings,
+:root[data-akv-theme="light"] .records .savings{color:var(--blue)}
+:root[data-akv-theme="light"] .stat-cards .limit-near{background:#ffdf80;color:#6b4600;border-radius:5px}
+:root[data-akv-theme="light"] .stat-cards .limit-done{background:#f7c5d4;color:#8f2649;border-radius:5px}
+:root[data-akv-theme="light"] .periods button[aria-pressed=true]{background:#dfad75;border-color:#93603a}
+:root[data-akv-theme="light"] .table-wrap,
+:root[data-akv-theme="light"] .history-table,
+:root[data-akv-theme="light"] .table,
+:root[data-akv-theme="light"] body [data-report]{border-color:var(--line);background:var(--surface)}
+:root[data-akv-theme="light"] th,
+:root[data-akv-theme="light"] [data-report] table th{background:#e9c99e;color:var(--text)}
+:root[data-akv-theme="light"] th,:root[data-akv-theme="light"] td{border-color:var(--line)}
+:root[data-akv-theme="light"] [data-report] table tbody tr:hover{background:#f3ddb9}
+:root[data-akv-theme="light"] .records{background:var(--surface);color:var(--text)}
+:root[data-akv-theme="light"] .records :is(.record-line+.record-line,*+details){border-color:var(--line)}
+:root[data-akv-theme="light"] .records .caption,
+:root[data-akv-theme="light"] .subhead{background:#e9c99e;color:var(--text)}
+:root[data-akv-theme="light"] .records summary{color:var(--text)!important}
+:root[data-akv-theme="light"] .records summary:hover,
+:root[data-akv-theme="light"] .records details[open] summary{background:var(--hover)}
+:root[data-akv-theme="light"] .record-info{background:#f4dfbf;color:var(--muted)}
+:root[data-akv-theme="light"] .record-info b{color:var(--text)}
+:root[data-akv-theme="light"] .toggle-mark{color:var(--link)}
+:root[data-akv-theme="light"] .records .clock,
+:root[data-akv-theme="light"] .no-data,
+:root[data-akv-theme="light"] #hospitalNote{color:var(--muted)}
+:root[data-akv-theme="light"] #preview{background:var(--surface);border-color:var(--line)!important;color:var(--text)!important}
+:root[data-akv-theme="light"] #backup{border-color:var(--line)!important}
+:root[data-akv-theme="light"]:has(#compactStyles[media="all"]){background:transparent}
+:root[data-akv-theme="light"]:has(#compactStyles[media="all"]) body{background:transparent}
+:root[data-akv-theme="light"] body.connected{background:radial-gradient(ellipse at bottom,#d8ab76,transparent 70%),#f5e1c3}
+:root[data-akv-theme="light"] body.connected main{background:var(--surface);border-color:var(--line);box-shadow:0 12px 40px #73452225}
+:root[data-akv-theme="light"] body.connected svg{background:#d9ebcf;color:var(--green)}
+:root[data-akv-theme="light"] body.connected strong{background:#e4c9e8;border-color:#9b71a3}
+:root[data-akv-theme="light"] body.connected strong:before{color:#7f4ba4}
+:root[data-akv-theme="light"] body.connected footer{color:var(--muted)}
+:root[data-akv-theme="light"] body.connected aside{background:#e7cfae}
+:root[data-akv-theme="light"] body.connected aside div{background:#538a57}

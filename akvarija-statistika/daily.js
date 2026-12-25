@@ -83,7 +83,8 @@ function renderBillHud(){
 }
 const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100});
 function limitClass(k,n,waiting=false){if(waiting||!Object.hasOwn(dailyLimits,k)||!Number.isFinite(n))return '';const limit=dailyLimits[k];return n>=limit?'limit-done':n>=limit-10?'limit-near':'';}
-let hudPercent=100;
+let hudPercent=100,hudTheme="dark";
+function applyHudTheme(value){hudTheme=value==="light"?"light":"dark";if(host)host.dataset.akvTheme=hudTheme;}
 function resizeHud(){
  if(!host?.isConnected||!show||!access())return;
  const requested=Number.isFinite(hudPercent)?Math.max(60,Math.min(160,hudPercent))/100:1;
@@ -94,6 +95,7 @@ function resizeHud(){
 function buildHud(){
  host=document.createElement('div');
  host.id='akv-daily-hud';
+ host.dataset.akvTheme=hudTheme;
  host.setAttribute('aria-label','Šodienas aktivitāšu statistika');
  host.style.cssText='all:initial;position:fixed;left:12px;top:56px;z-index:1000;pointer-events:none;width:max-content;transform-origin:top left';
  const root=host.attachShadow({mode:'closed'});
@@ -126,6 +128,30 @@ function buildHud(){
   .billTrack{position:absolute;inset:0;display:flex;background:#30283f}
   .billElectric{background:#65442c}
   .billManagement{background:#403459}
+  :host([data-akv-theme="light"]) .panel{color:#2c1a10;font-size:13px;font-weight:700}
+  :host([data-akv-theme="light"]) .row{
+   background:
+    repeating-linear-gradient(2deg,transparent 0px,transparent 3px,#814a2130 4px,transparent 5px,transparent 8px,#ffe4b52e 9px,transparent 10px),
+    linear-gradient(180deg,#eac092 0%,#d7a16e 46%,#c88a50 100%);
+   border-color:#694027;border-radius:10px;
+   box-shadow:0 2px 0 #56351f,inset 0 0 0 1px #f7d3a6,inset 0 -3px 0 #a96d3c;
+  }
+  :host([data-akv-theme="light"]) .item{
+   background:#f6dfbc;border-radius:7px;
+   box-shadow:inset 0 1px 0 #fff0d6,inset 0 -1px 0 #b884514d;
+  }
+  :host([data-akv-theme="light"]) .income,:host([data-akv-theme="light"]) .earned,:host([data-akv-theme="light"]) .positive{color:#174b2b}
+  :host([data-akv-theme="light"]) .spent,:host([data-akv-theme="light"]) .negative{color:#8c1831}
+  :host([data-akv-theme="light"]) .savings{color:#184666}
+  :host([data-akv-theme="light"]) .otherIncome{color:#2c1a10}
+  :host([data-akv-theme="light"]) .limit-near{color:#503400;background:#ffdd79;border-radius:3px;padding:1px 2px}
+  :host([data-akv-theme="light"]) .limit-done{color:#79183b;background:#f9c5d3;border-radius:3px;padding:1px 2px}
+  :host([data-akv-theme="light"]) .billInner{border-color:#965e34;border-radius:7px;box-shadow:0 1px 0 #f7d6a780}
+  :host([data-akv-theme="light"]) .billLabels{color:#2c1a10}
+  :host([data-akv-theme="light"]) .bill-electric{color:#563400}
+  :host([data-akv-theme="light"]) .billTrack{background:#f2d5b5}
+  :host([data-akv-theme="light"]) .billElectric{background:#f4d395}
+  :host([data-akv-theme="light"]) .billManagement{background:#f2d5b5}
   @media(max-width:540px){
    .panel{grid-template-columns:repeat(4,minmax(max-content,1fr));min-width:min(300px,calc(100vw - 24px))}
    .summary{grid-column:1/-1}
@@ -343,6 +369,7 @@ function poll(){
   }
  }catch(e){/* Never interfere with the game. */}}
 chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;let redraw=false;
+ if(changes.akvTheme){applyHudTheme(changes.akvTheme.newValue);resizeHud();}
  if(changes.akvHudScale){hudPercent=changes.akvHudScale.newValue;resizeHud();}
  if(changes.akvCloud1993){
   const before=access();cloud=changes.akvCloud1993.newValue;
@@ -355,7 +382,7 @@ chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;l
  if(!access())for(const k of [KEY,BILLS_OWN,BILLS_CACHE])delete changes['p/'+profile+'/'+k];
  
  for(const k of [KEY,BILLS_OWN,BILLS_CACHE])changes[k]=changes['p/'+profile+'/'+k];if(changes[SHOW]){show=changes[SHOW].newValue!==false;redraw=true;}if(changes[KEY]){stats=changes[KEY].newValue||empty();redraw=true;}if(changes[BILLS_OWN]){billOwn=changes[BILLS_OWN].newValue||[];redraw=true;}if(changes[BILLS_CACHE]){billCache=changes[BILLS_CACHE].newValue||[];redraw=true;}if(redraw)render();});
-akvRuntimeGuard.read({akvCloud1993:null,akvHudScale:100,[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{hudPercent=s.akvHudScale;cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
+akvRuntimeGuard.read({akvCloud1993:null,akvHudScale:100,akvTheme:"dark",[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{hudPercent=s.akvHudScale;applyHudTheme(s.akvTheme);cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
 const pollTimer=setInterval(poll,1000);
 akvRuntimeGuard.signal.addEventListener('abort',()=>{
  clearInterval(pollTimer);

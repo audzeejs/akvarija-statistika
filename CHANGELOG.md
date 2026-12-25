@@ -1,5 +1,12 @@
 # Versiju vēsture
 
+## 2.0.5 beta · 25.12.2026.
+
+- Pievienota gaišā un tumšā motīva izvēle iestatījumos.
+- Gaišais motīvs pieskaņots jaunajam spēles dizainam.
+- Uzlabota statistikas joslas salasāmība.
+- Izvēlētais motīvs tiek saglabāts automātiski.
+
 ## 2.0.2 beta · 22.12.2026.
 
 Pastiprināta paplašinājuma iekšējo ziņojumu, Twitch autorizācijas un API pieprasījumu validācija. Noņemta autorizācijas lapas satura īslaicīga paslēpšana. Testa versija aizstāj iepriekšējo ZIP; Microsoft atzinums vēl tiek gaidīts.
