@@ -47,11 +47,11 @@ function updateReport(body, kind) {
     const [y,m,d]=v[0].split('-');
     const date=part('span',d+'.'+m+'.');
     date.title=v[0];
-    line.append(date,part('span',v[5],'gain'),part('span',v[6],'cost'),part('b',v[14],cells[14].className));
+    line.append(date,part('span',v[6],'gain'),part('span',v[7],'cost'),part('b',v[16],cells[16].className));
     pair('Datums',d+'.'+m+'.'+y+'.');
     info.append(part('div','Aktivitāte','subhead'),part('div','Skaits / ienākumi','subhead'));
-    ['🐟 Zivis','🍕 Picas','⛏️ Akmeņi','🏥 Pacienti'].forEach((label,i)=>pair(label,v[i+1]+' / '+v[i+9]));
-    pair('Citi ienākumi',v[13]);pair('Iemaksāts krājkontā',v[7]);pair('Izņemts no krājkonta',v[8]);
+    ['🐟 Zivis','🍕 Picas','⛏️ Akmeņi','🏥 Pacienti','🛒 Pircēji'].forEach((label,i)=>pair(label,v[i+1]+' / '+v[i+10]));
+    pair('Citi ienākumi',v[15]);pair('Iemaksāts krājkontā',v[8]);pair('Izņemts no krājkonta',v[9]);
    }else if(kind==='journal'){
     const label=part('span',v[4]);
     if(v[7]!=='—')label.append(part('small',v[7],'power'));

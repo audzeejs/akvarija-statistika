@@ -88,14 +88,17 @@ async function exchange(action){
   if(result.player!==cfg.id||!Array.isArray(result.rows))throw Error('403');
   const remote=Object.create(null);
   for(const {source,day:d,values:v} of result.rows){
-   if(!validId(source)||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!FIELDS.every(k=>Number.isSafeInteger(v[k])&&v[k]>=0)||v.hospital&&v.hospital.account!==cfg.id)throw Error('422');
+   if(!validId(source)||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!FIELDS.every(k=>MARKET_FIELDS.includes(k)&&v[k]===undefined||Number.isSafeInteger(v[k])&&v[k]>=0)||v.marketFloor>100||v.hospital&&v.hospital.account!==cfg.id)throw Error('422');
    (remote[source]??={})[d]=row(v);
   }
   reconcileDaily(snapshot,remote,floors);
+  const supportsMarket=result.market===true;
+  const supportsMarketFloor=result.marketFloor===true;
+  const syncFields=FIELDS.filter(k=>k==='marketFloor'?supportsMarketFloor:!MARKET_FIELDS.includes(k)||supportsMarket);
   const changes=[];
   for(const [source,days] of Object.entries(snapshot))for(const [d,values] of Object.entries(days)){
    const r=remote[source]?.[d],h=values.hospital;
-   if(!r||FIELDS.some(k=>values[k]>r[k])||h&&hospitalLatest(r.hospital,h)===h)changes.push({source,day:d,values});
+   if(!r||syncFields.some(k=>values[k]>r[k])||h&&hospitalLatest(r.hospital,h)===h)changes.push({source,day:d,values:Object.fromEntries(Object.entries(values).filter(([k])=>k==='hospital'||syncFields.includes(k)))});
   }
   for(let i=0;i<changes.length;i+=15){
    if(await accountNow()!==cfg.id)throw Error('403');
@@ -114,7 +117,7 @@ async function exchange(action){
   });
   await syncDetails(cfg.id);
   cfg.last=Date.now();
-  await set('Sinhronizēts');
+  await set(supportsMarket&&supportsMarketFloor?'Sinhronizēts':'Sinhronizēts · Tirgus dienas dati lokāli');
  }catch(e){
   if(e.message==='401'||e.message==='403'){
    cfg.until=0;cfg.login='';

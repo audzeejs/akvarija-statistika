@@ -6,7 +6,8 @@ const trackingMode=()=> 'auto';
 const RESTORE='akvRestoreV1:', ARCHIVE='akvRestoredRecordsV1';
 const REQUIRED_FIELDS=['fish','pizza','mine','earned','spent'];
 const WS_FIELDS=['wsFishIncome','wsPizzaIncome','wsMineIncome','wsHospitalGross'];
-const FIELDS=[...REQUIRED_FIELDS,'savedIn','savedOut',...WS_FIELDS];
+const MARKET_FIELDS=['market','wsMarketIncome','marketFloor'];
+const FIELDS=[...REQUIRED_FIELDS,'savedIn','savedOut',...WS_FIELDS,...MARKET_FIELDS];
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'});
 const day=()=>fmt.format(new Date());
 const cutoff=()=>{const d=new Date(day()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-29);return d.toISOString().slice(0,10)};
@@ -30,7 +31,7 @@ async function records(s){
  for(const [id,item] of Object.entries(await readArchive()))if(validId(id))all[id]=mergeDays(all[id],item.days);
  return all;
 }
-async function publishView(s){const all=await records(s),history={},hospitalDays=new Map();for(const days of Object.values(all))for(const [d,r] of Object.entries(days)){const t=history[d]??(history[d]=row());for(const k of FIELDS)t[k]+=r[k];if(r.hospital){const key=d+'|'+r.hospital.account;hospitalDays.set(key,hospitalLatest(hospitalDays.get(key),r.hospital));}}for(const [key,h] of hospitalDays){const t=history[key.split('|')[0]];t.hospitalCount=(t.hospitalCount||0)+h.n;t.hospitalNet=(t.hospitalNet||0)+h.net;t.hospitalKnown=true;}applyDailyFloor(history,s.dailyFloors);incomeBreakdown(history,all,await incomeEntries());const fishCapped = s.fishCap?.day === day() &&
+async function publishView(s){const all=await records(s),history={},hospitalDays=new Map();for(const days of Object.values(all))for(const [d,r] of Object.entries(days)){const t=history[d]??(history[d]=row());for(const k of FIELDS){if(k==='marketFloor')t[k]=Math.max(t[k],r[k]);else t[k]+=r[k];}if(r.hospital){const key=d+'|'+r.hospital.account;hospitalDays.set(key,hospitalLatest(hospitalDays.get(key),r.hospital));}}for(const [key,h] of hospitalDays){const t=history[key.split('|')[0]];t.hospitalCount=(t.hospitalCount||0)+h.n;t.hospitalNet=(t.hospitalNet||0)+h.net;t.hospitalKnown=true;}for(const t of Object.values(history))t.market=Math.max(t.market,t.marketFloor);applyDailyFloor(history,s.dailyFloors);incomeBreakdown(history,all,await incomeEntries());const fishCapped = s.fishCap?.day === day() &&
  (!s.baseline || s.fishCap.account === s.baseline.account);
 const cache=currentCache();
 const samples=s.walletSamples||[];
@@ -40,7 +41,7 @@ if(cache.walletKey!==key){
  cache.estimate=walletEstimate(cache.timeline,samples,day());
 }
 const today={day:day(),walletEstimate:cache.estimate,fishCapped,...row(history[day()]),hospitalCount:history[day()]?.hospitalCount||0,hospitalNet:history[day()]?.hospitalNet||0,hospitalKnown:history[day()]?.hospitalKnown===true,...Object.fromEntries(incomeFields.map(k=>[k,history[day()]?.[k]||0])),incomeMismatch:history[day()]?.incomeMismatch===true};await store.set({[KEY]:today,[HISTORY]:history});return {today,history,devices:Object.keys(all).filter(id=>id!==correctionSource).length};}
-function validateDays(days){if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error('Nepareizs dienu formāts.');for(const [d,r] of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d||d>day()||!r||typeof r!=='object'||!REQUIRED_FIELDS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||!['savedIn','savedOut',...WS_FIELDS].every(k=>r[k]===undefined||Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Nederīgi dati datumam '+d);if(r.hospital!==undefined&&(!hospitalSnapshot(r.hospital)||r.hospital.account!==player))throw Error('Nederīgi slimnīcas vai sveša konta dati.');}return trim(days);}
+function validateDays(days){if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error('Nepareizs dienu formāts.');for(const [d,r] of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d||d>day()||!r||typeof r!=='object'||!REQUIRED_FIELDS.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||!['savedIn','savedOut',...WS_FIELDS,...MARKET_FIELDS].every(k=>r[k]===undefined||Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Nederīgi dati datumam '+d);if(r.marketFloor!==undefined&&r.marketFloor>100)throw Error('Nederīgs tirgus dienas skaits.');if(r.hospital!==undefined&&(!hospitalSnapshot(r.hospital)||r.hospital.account!==player))throw Error('Nederīgi slimnīcas vai sveša konta dati.');}return trim(days);}
 async function importBackup(s,data){let incoming;if(data?.format==='akvarija-statistika-backup'&&data.schema===1){if(!Array.isArray(data.records)||!data.records.length||data.records.length>100)throw Error('Nepareizs ierīču ierakstu skaits.');incoming=data.records;}else throw Error("Neatpazīts kopijas formāts.");
 const clean=Object.create(null);for(const rec of incoming){if(!validId(rec?.id))throw Error('Nederīgs ierīces identifikators.');const days=validateDays(rec.days);clean[rec.id]=mergeDays(clean[rec.id],days);}if(!Object.values(clean).some(d=>Object.keys(d).length))throw Error('Failā nav datu pēdējo 30 dienu periodam.');const archive=await readArchive();const known=await records(s);let count=0;for(const [id,days] of Object.entries(clean)){if(!Object.keys(days).length)continue;const combined=mergeDays(known[id],days);if(id===s.id){const next=mergeDays(s.days,combined);if(JSON.stringify(next)!==JSON.stringify(s.days)){s.days=next;s.dirty=true;count++;}}else if(JSON.stringify(combined)!==JSON.stringify(mergeDays(known[id],{}))){archive[id]={days:mergeDays(archive[id]?.days,combined),pending:true};count++;}}await store.set({[ARCHIVE]:archive,[STATE]:s});return count;}
 // A confirmed pair from one social message. Shared-bank-only changes are not wallet earnings.
@@ -51,7 +52,7 @@ function balanceKind(msg,b){
 }
 // Match one observed wallet credit to one confirmed server payment; never invent a balance.
 function labelPayment(entry,kind){
- entry.activity={fish:'Makšķerēšana',pizza:'Picas nodošana',minePay:'Raktuvju samaksa',hospital:'Slimnīcas reģistratūra'}[kind];
+ entry.activity={fish:'Makšķerēšana',pizza:'Picas nodošana',minePay:'Raktuvju samaksa',hospital:'Slimnīcas reģistratūra',market:'Tirgus'}[kind];
  entry.pizzaPaid=kind==='pizza';
  entry.wsConfirmed=true;
 }
@@ -121,7 +122,9 @@ let changed=false,wsAccepted=false,balanceAccepted=false;let journalNext=null;le
  const source=String(sender.tab?.id??'')+':'+String(sender.documentId??msg.session??'');
  const active=tracking&&(mode==='always'||msg.focused===true);
  if(msg.day===d){
-  if(msg.type==='akvDayCount'&&active&&activityKeys.includes(msg.kind)&&Number.isSafeInteger(msg.count)&&msg.count>0&&msg.count<=10000&&d===day()){
+  if(msg.type==='akvDayCount'&&active&&msg.kind==='market'&&Number.isSafeInteger(msg.count)&&msg.count>=0&&msg.count<=100&&d===day()){
+   if(msg.count>totals.marketFloor){totals.marketFloor=msg.count;s.days[d]=totals;s.dirty=true;changed=true;}
+  }else if(msg.type==='akvDayCount'&&active&&activityKeys.includes(msg.kind)&&Number.isSafeInteger(msg.count)&&msg.count>0&&msg.count<=10000&&d===day()){
    s.dailyFloors=trim(s.dailyFloors);
    const counts=s.dailyFloors[d]??=row();
    if(msg.count>counts[msg.kind]){
@@ -144,13 +147,13 @@ let changed=false,wsAccepted=false,balanceAccepted=false;let journalNext=null;le
     }
    }
   }
-  else if(msg.type==='akvWsActivity189'&&active&&['fish','pizza','mine','minePay'].includes(msg.kind)&&Number.isSafeInteger(msg.coins)&&msg.coins>=0&&msg.coins<=1e9&&Number.isSafeInteger(msg.observedAt)&&Math.abs(receivedAt-msg.observedAt)<30000){
+  else if(msg.type==='akvWsActivity189'&&active&&['fish','pizza','mine','minePay','market'].includes(msg.kind)&&Number.isSafeInteger(msg.coins)&&msg.coins>=0&&msg.coins<=1e9&&Number.isSafeInteger(msg.observedAt)&&Math.abs(receivedAt-msg.observedAt)<30000){
    wsAccepted=true;
    if(msg.kind==='fish' && msg.capped===true){
     s.fishCap={day:d,account:player};
    }
    if(msg.kind!=='minePay')totals[msg.kind]++;
-   const field={fish:'wsFishIncome',pizza:'wsPizzaIncome',minePay:'wsMineIncome'}[msg.kind];if(field)totals[field]+=msg.coins;
+   const field={fish:'wsFishIncome',pizza:'wsPizzaIncome',minePay:'wsMineIncome',market:'wsMarketIncome'}[msg.kind];if(field)totals[field]+=msg.coins;
    s.days[d]=totals;s.dirty=true;changed=true;
    if(msg.kind!=='mine'&&msg.coins>0&&s.baseline?.source===source&&s.baseline?.wsVersion===195){
     const pending=(s.wsPending||[]).filter(x=>x.day===d&&Date.now()-x.at<10000);

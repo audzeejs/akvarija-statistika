@@ -39,7 +39,7 @@ akvRuntimeGuard.on(window,'pagehide',release);
 akvRuntimeGuard.on(document,'visibilitychange',()=>{if(document.hidden)release();});
 const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'});
 const day=()=>dateFmt.format(new Date());
-const empty=()=>({day:day(),fish:0,pizza:0,mine:0,earned:0,spent:0,savedIn:0,savedOut:0,fishIncome:0,pizzaIncome:0,mineIncome:0,hospitalCount:0,hospitalNet:0,hospitalKnown:false,otherIncome:0});
+const empty=()=>({day:day(),fish:0,pizza:0,mine:0,market:0,earned:0,spent:0,savedIn:0,savedOut:0,fishIncome:0,pizzaIncome:0,mineIncome:0,marketIncome:0,hospitalCount:0,hospitalNet:0,hospitalKnown:false,otherIncome:0});
 let stats=empty(),show=true,host=null,fields={},lastDay='',ready=false;
 let moneyEl=null,nextScan=0,scanDelay=500;
 let financeSample=null,lastHospitalSignature=null,lastSent=null,needsBaseline=true,lastFocus=null;
@@ -81,7 +81,7 @@ function renderBillHud(){
  fields.billPanel.title=label;fields.billPanel.setAttribute('aria-label',label);
  fields.bill_electric.parentElement.setAttribute('aria-label','Elektrība '+billAmount.format(b.electric));fields.bill_management.parentElement.setAttribute('aria-label','Apsaimniekošana '+billAmount.format(b.management));
 }
-const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100});
+const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100,market:100});
 function limitClass(k,n,waiting=false){if(waiting||!Object.hasOwn(dailyLimits,k)||!Number.isFinite(n))return '';const limit=dailyLimits[k];return n>=limit?'limit-done':n>=limit-10?'limit-near':'';}
 let hudPercent=100,hudTheme="dark";
 function applyHudTheme(value){hudTheme=value==="light"?"light":"dark";if(host)host.dataset.akvTheme=hudTheme;}
@@ -102,7 +102,7 @@ function buildHud(){
  const css=document.createElement('style');
  css.textContent=`
   *{box-sizing:border-box}
-  .panel{display:grid;grid-template-columns:minmax(58px,max-content) repeat(3,minmax(46px,max-content)) minmax(max-content,1fr);
+  .panel{display:grid;grid-template-columns:minmax(58px,max-content) repeat(4,minmax(46px,max-content)) minmax(max-content,1fr);
    min-width:min(434px,calc(100vw - 24px));gap:3px 4px;color:#f5efff;
    font:600 11.5px/1.2 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:stretch;
@@ -153,7 +153,7 @@ function buildHud(){
   :host([data-akv-theme="light"]) .billElectric{background:#f4d395}
   :host([data-akv-theme="light"]) .billManagement{background:#f2d5b5}
   @media(max-width:540px){
-   .panel{grid-template-columns:repeat(4,minmax(max-content,1fr));min-width:min(300px,calc(100vw - 24px))}
+   .panel{grid-template-columns:repeat(5,minmax(max-content,1fr));min-width:min(300px,calc(100vw - 24px))}
    .summary{grid-column:1/-1}
    .row{row-gap:3px;border-radius:14px}
   }
@@ -190,14 +190,14 @@ function buildHud(){
  }
  makeRow('counts',[
   ['fish','🐟','Noķertās zivis'],['pizza','🍕','Nodotās picas'],
-  ['mine','⛏️','Pāršķeltie akmeņi'],['hospitalCount','🏥','Apstrādātie pacienti']
+  ['mine','⛏️','Pāršķeltie akmeņi'],['hospitalCount','🏥','Apstrādātie pacienti'],['market','🛒','Apkalpotie pircēji']
  ],[
   ['earned','↑','Ienākumi'],['spent','↓','Izdevumi'],
   ['savings','🏦','Krājkonta izmaiņas'],['net','Σ','Dienas bilance']
  ]);
  const footer=makeRow('income',[
   ['fishIncome','🐟','Makšķerēšanas ienākumi'],['pizzaIncome','🍕','Picu samaksa ar dzeramnaudu'],
-  ['mineIncome','⛏️','Raktuvju ienākumi'],['hospitalNet','🏥','Slimnīcas neto peļņa']
+  ['mineIncome','⛏️','Raktuvju ienākumi'],['hospitalNet','🏥','Slimnīcas neto peļņa'],['marketIncome','🛒','Tirgus ienākumi']
  ],[['otherIncome','Citi:','Citi ienākumi']]);
  footer.append(makeBillHud());
  root.append(css,panel);
@@ -206,7 +206,7 @@ function buildHud(){
 function render(){
  if(!ready||akvRuntimeGuard.signal.aborted)return;
  if(!host)buildHud();
- if(!host.isConnected)document.body.append(host);host.style.display=show&&access()?'block':'none';const s=stats.day===day()?stats:empty();for(const k of ['fish','pizza','mine','hospitalCount','earned','spent','savings','net','fishIncome','pizzaIncome','mineIncome','hospitalNet','otherIncome']){const n=k==='net'?Number(s.earned||0)-Number(s.spent||0)+Number(s.walletEstimate||0):k==='savings'?Number(s.savedIn||0)-Number(s.savedOut||0):Number(s[k]||0);const text=((k==='net'||k==='savings')&&n>0?'+':'')+n.toLocaleString('lv-LV');const isHospital=k==='hospitalCount'||k==='hospitalNet';const waiting=isHospital&&!s.hospitalKnown;const estimate=k==='net'&&s.walletEstimate;
+ if(!host.isConnected)document.body.append(host);host.style.display=show&&access()?'block':'none';const s=stats.day===day()?stats:empty();for(const k of ['fish','pizza','mine','hospitalCount','market','earned','spent','savings','net','fishIncome','pizzaIncome','mineIncome','hospitalNet','marketIncome','otherIncome']){const n=k==='net'?Number(s.earned||0)-Number(s.spent||0)+Number(s.walletEstimate||0):k==='savings'?Number(s.savedIn||0)-Number(s.savedOut||0):Number(s[k]||0);const text=((k==='net'||k==='savings')&&n>0?'+':'')+n.toLocaleString('lv-LV');const isHospital=k==='hospitalCount'||k==='hospitalNet';const waiting=isHospital&&!s.hospitalKnown;const estimate=k==='net'&&s.walletEstimate;
 const shown=waiting?'0':estimate?'≈'+text:text;
 if(k==='net'){
  fields.net.parentElement.children[0].textContent=estimate?'':'Σ';
@@ -293,7 +293,7 @@ akvRuntimeGuard.on(document,'akv-statistics-activity-v188',event=>{try{if(typeof
   return;
  }
  if(a?.type==='hospital'&&collecting()&&Number.isSafeInteger(a.at)){const signature=[day(),a.account,a.n,a.ok,a.net].join('|');if(a.coins!==null||signature!==lastHospitalSignature){lastHospitalSignature=signature;akvRuntimeGuard.send({account:profile,type:'akvHospital190',snapshot:{account:a.account,n:a.n,ok:a.ok,net:a.net,at:a.at},coins:a.coins,day:day(),session:moneySession,focused:focused()}).then(s=>{if(s?.error)throw Error(s.error);if(s?.account===profile&&s.day===day()){stats=s;render();}}).catch(()=>{lastHospitalSignature=null;});}}
- if(collecting()&&['fish','pizza','mine','minePay'].includes(a?.type)&&Number.isSafeInteger(a.coins)&&a.coins>=0&&a.coins<=1e9){
+ if(collecting()&&['fish','pizza','mine','minePay','market'].includes(a?.type)&&Number.isSafeInteger(a.coins)&&a.coins>=0&&a.coins<=1e9){
   submitBalance();
   akvRuntimeGuard.send({account:profile,type:'akvWsActivity189',kind:a.type,coins:a.coins,capped:a.type==='fish'&&a.capped===true,day:day(),session:moneySession,focused:focused(),observedAt:Date.now()}).then(s=>{if(s?.account===profile&&s.day===day()){stats=s;render();}}).catch(()=>{});
  }}catch{}});
@@ -310,8 +310,9 @@ async function selectProfile(){
 }
 akvRuntimeGuard.on(window,'focus',selectProfile);
 // Sample only the active job. No game text leaves the content script.
-const jobAt={park:'fish',pizzeria:'pizza',mine:'mine'};
+const jobAt={park:'fish',pizzeria:'pizza',mine:'mine',tirgus:'market'};
 const jobPattern={
+ market:/(?:^|[^\p{L}])pircēji\s*:\s*(\d{1,3})\s*\/\s*(100)(?![\d])/iu,
  fish:/^[^\p{L}\d]*zivis\s*šodien\s*:?\s*(\d{1,5})(?!\d)(?:\s*\/\s*(\d{1,5}))?(?:\s*[✓✔✅·–-]|\s*dienas limits|$)/iu,
  pizza:/^[^\p{L}\d]*picas\s*šodien\s*:?\s*(\d{1,5})\s*\/\s*(\d{1,5})\s*$/iu,
  mine:/^[^\p{L}\d]*šodien\s*:?\s*(\d{1,5})\s*\/\s*(\d{1,5})\s*akmeņi(?!\p{L})/iu
@@ -320,7 +321,7 @@ function readJob(kind){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let node,result=null;
  while(node=walker.nextNode()){
-  if(!/šodien/i.test(node.data))continue;
+  if(!(kind==='market'?/pircēji/iu:/šodien/iu).test(node.data))continue;
   let el=node.parentElement;
   if(!el||host?.contains(el)||el.closest('script,style,input,textarea,[contenteditable=true],[role=log],[role=feed],[class*="chat" i],[id*="chat" i]'))continue;
   for(let i=0;el&&el!==document.body&&i<6;i++,el=el.parentElement){

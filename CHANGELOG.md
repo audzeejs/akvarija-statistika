@@ -1,5 +1,12 @@
 # Versiju vēsture
 
+## 2.0.7 beta · 26.12.2026.
+
+- Pievienota tirgus pircēju un ienākumu uzskaite.
+- Dienas limits — 100 pircēji.
+- Pircēju skaits tiek salīdzināts ar spēles dienas skaitītāju.
+- Tirgus statistika sinhronizējas starp ierīcēm.
+
 ## 2.0.5 beta · 25.12.2026.
 
 - Pievienota gaišā un tumšā motīva izvēle iestatījumos.

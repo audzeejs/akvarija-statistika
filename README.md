@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0.5 beta
+# Akvārija statistika · 2.0.7 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0.5 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.5-beta-SALASAMIBA.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.7 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.7-beta-TIRGUS-DIENAS-SKAITS.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -50,9 +50,9 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-✅ **2.0.5 beta · VirusTotal pārbaude (25.12.2026.)**
+✅ **2.0.7 beta · VirusTotal pārbaude (26.12.2026.)**
 
-**[0/59 detekciju](https://www.virustotal.com/gui/file/466be701d7b1f42125a259d0e93d47e512208d6092b53f39c229ac7cf5e83ed1)**
+**[0/65 detekciju](https://www.virustotal.com/gui/file/5ca21bdda1e461a583edeb1ac95f04fe2dc53fb8713986920ee9febed9b5ba0f)**
 
 ## Dati un atbalsts
 

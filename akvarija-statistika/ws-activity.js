@@ -5,6 +5,7 @@ const akvWsActivity=(()=>{
  function parse(m){
   if(!m||typeof m!=='object')return null;
   if(m.t==='fishResult'&&m.kind==='fish'&&nat(m.coins)&&text(m.id)&&text(m.name))return {type:'fish',coins:m.coins,capped:m.capped===true};
+  if(m.t==='marketPaid'&&nat(m.coins))return {type:'market',coins:m.coins};
   if(m.t==='mineFound'&&nat(m.coins)&&text(m.name))return {type:'mine',coins:m.coins};
   if(m.t==='welcome'&&typeof m.you?.playerId==='string'&&/^tw:\d{1,32}$/.test(m.you.playerId))return {type:'identity',id:m.you.playerId};
   if(['hospCase','hospRes'].includes(m.t)&&nat(m.day?.ok)&&nat(m.day?.n)&&m.day.ok<=m.day.n&&Number.isSafeInteger(m.day?.coins)&&Math.abs(m.day.coins)<=1e9){
