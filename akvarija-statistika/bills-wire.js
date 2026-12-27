@@ -35,7 +35,7 @@
   const kind=typeof m.place?.kind==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(m.place.kind)?m.place.kind:null;
   return {funds:m.funds,savings,account:identity?.id??null,kind,mine:typeof m.place?.mine==='boolean'?m.place.mine:null,inTransit:m.inTransit===true,at:Date.now()};
  }
- function validSocket(ws){try{const u=new URL(ws.url);return u.host===location.host&&u.pathname==='/ws'&&u.search===''&&u.protocol===(location.protocol==='https:'?'wss:':'ws:');}catch{return false;}}
+ function validSocket(ws){try{const u=new URL(ws.url);return u.host===location.host&&u.pathname==='/ws'&&(u.search===''||u.search==='?d=1')&&u.protocol===(location.protocol==='https:'?'wss:':'ws:');}catch{return false;}}
  function attach(ws){if(!validSocket(ws)||observed.has(ws))return;observed.add(ws);if(socket!==ws){if(socket)emitActivity({type:'disconnect'});socket=ws;cached=null;identity=null;hospital=null;resetFinance();}
   ws.addEventListener('message',ev=>{if(socket!==ws||typeof ev.data!=='string')return;if(/^\s*\{\s*"t"\s*:\s*"state"/.test(ev.data))return;let m;try{m=JSON.parse(ev.data);}catch{return;}if(m?.t==='social'){const data=readFinance(m);if(data){finance=data;emitFinance(data);}return;}if(m?.t!=='bills'){const a=akvWsActivity.parse(m);if(a){if(a.type==='identity'){if(identity?.id!==a.id){hospital=null;cached=null;}identity=a;}if(a.type==='hospital'){if(!identity)return;hospital={...a,coins:null,account:identity.id,at:Date.now()};emitActivity({...hospital,coins:a.coins});}else {
       emitActivity(a);

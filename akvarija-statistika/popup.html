@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="lv"><head><meta charset="utf-8"><title>Akvārija statistika</title><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="theme.css"></head>
 <body class="popup">
-<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.7 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
+<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.9 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
 <button type="button" class="action update-banner" id="availableUpdate" hidden></button>
 <section id="gate">
 <img src="icons/stats-128.png" width="72" height="72" alt="">
@@ -23,7 +23,7 @@
 <div class="setting-panel"><h2>Mans konts</h2><p id="who"></p><p id="when"></p><button class="action" id="logout">Atvienot kontu</button><details><summary>Par datu glabāšanu</summary>Sinhronizējam 30 dienu statistiku un finanšu žurnālu, kā arī 90 dienu rēķinus. Twitch vārds un pēdējās pieslēgšanās laiks serverī saglabājas, kamēr ir reģistrācija vai spēles dati. Atvienojot kontu, uzskaite apstājas. Datu kopijas pārlūkā un serverī saglabājas.</details></div>
 <div class="setting-panel"><label class="check"><input type="checkbox" id="dailyVisible" checked disabled>Rādīt dienas statistiku spēlē</label>
 <div class="hud-size">
-<label for="hudScale">Joslas izmērs</label>
+<label for="hudScale" title="100% atbilst spēles augšējās joslas platumam">Joslas platums</label>
 <output for="hudScale" id="hudPercent">100 %</output>
 <button type="button" id="hudReset" title="Atjaunot sākotnējo izmēru">Atiestatīt</button>
 <input id="hudScale" type="range" min="60" max="160" step="5" value="100">

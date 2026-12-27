@@ -41,7 +41,7 @@ const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'nume
 const day=()=>dateFmt.format(new Date());
 const empty=()=>({day:day(),fish:0,pizza:0,mine:0,market:0,earned:0,spent:0,savedIn:0,savedOut:0,fishIncome:0,pizzaIncome:0,mineIncome:0,marketIncome:0,hospitalCount:0,hospitalNet:0,hospitalKnown:false,otherIncome:0});
 let stats=empty(),show=true,host=null,fields={},lastDay='',ready=false;
-let moneyEl=null,nextScan=0,scanDelay=500;
+let moneyEl=null,gameHudEl=null,hudBounds=null,nextScan=0,scanDelay=500;
 let financeSample=null,lastHospitalSignature=null,lastSent=null,needsBaseline=true,lastFocus=null;
 let balanceGeneration=0;
 const moneySession=String(Date.now())+'-'+Math.random().toString(36).slice(2);
@@ -85,10 +85,18 @@ const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100,m
 function limitClass(k,n,waiting=false){if(waiting||!Object.hasOwn(dailyLimits,k)||!Number.isFinite(n))return '';const limit=dailyLimits[k];return n>=limit?'limit-done':n>=limit-10?'limit-near':'';}
 let hudPercent=100,hudTheme="dark";
 function applyHudTheme(value){hudTheme=value==="light"?"light":"dark";if(host)host.dataset.akvTheme=hudTheme;}
+// The slider is relative to the measured game HUD (100% matches its outer width).
+function hudScaleFor(naturalWidth,viewportWidth,percent,bounds){
+ const requested=Number.isFinite(percent)?Math.max(60,Math.min(160,percent))/100:1;
+ const natural=Math.max(1,naturalWidth);
+ const left=bounds?.left??12;
+ const available=Math.max(1,viewportWidth-left-12);
+ const target=(bounds?.width??natural)*requested;
+ return Math.min(target,available)/natural;
+}
 function resizeHud(){
  if(!host?.isConnected||!show||!access())return;
- const requested=Number.isFinite(hudPercent)?Math.max(60,Math.min(160,hudPercent))/100:1;
- const size=Math.min(requested,Math.max(1,innerWidth-24)/Math.max(1,host.offsetWidth));
+ const size=hudScaleFor(host.offsetWidth,innerWidth,hudPercent,hudBounds);
  const transform='scale('+size+')';
  if(host.style.transform!==transform)host.style.transform=transform;
 }
@@ -219,33 +227,58 @@ if(Object.hasOwn(dailyLimits,k)){
  if(fields[k].className!==status)fields[k].className=status;
 }
 if(k==='net'||k==='hospitalNet')fields[k].className=n<0?'negative':n>0?'positive':'';if(isHospital){fields[k].style.opacity=waiting?'0.65':'';fields[k].parentElement.title=waiting?'Slimnīca: šodienas dati vēl nav saņemti':fields[k].parentElement.getAttribute('aria-label');}}fields.earned.parentElement.children[0].textContent=s.incomeMismatch?'↑*':'↑';renderBillHud();resizeHud();}
-// Keep the independent stats HUD below the game's live top HUD, even when it wraps.
+// Match the actual rendered game HUD, including game zoom and changing digits.
 function positionHud(){
  if(!host||!host.isConnected||!show)return;
- let top=56;
- if(moneyEl&&validHudAnchor(moneyEl)){
-  const wallet=moneyEl.getBoundingClientRect();
-  top=Math.max(56,Math.ceil(wallet.bottom+10));
-  for(let el=moneyEl.parentElement,i=0;el&&el!==document.body&&i<8;el=el.parentElement,i++){
-   const r=el.getBoundingClientRect(),text=el.textContent||'';
-   if(r.top< -2||r.top>48||r.height>120||r.width<=0||r.bottom<wallet.bottom||r.left>48||text.length>350)continue;
-   if(/(?:🏠|🏡|🌳|🏪|🏬|🏢|🏞️?|📍|🕒|⏱️?|🕐|🕑)/u.test(text)&&/(?:🏦|🏛|⭐|🌟)/u.test(text)){
-    top=Math.ceil(r.bottom+4);break;
-   }
-  }
+ let left=12,top=56;
+ hudBounds=null;
+ if(gameHudEl&&validGameHud(gameHudEl)){
+  const r=gameHudEl.getBoundingClientRect();
+  left=Math.max(0,r.left);top=r.bottom+4;
+  hudBounds={left,width:r.width};
+ }else if(moneyEl&&validHudAnchor(moneyEl)){
+  top=Math.max(56,Math.ceil(moneyEl.getBoundingClientRect().bottom+10));
  }
+ const x=left+'px',y=top+'px';
+ if(host.style.left!==x)host.style.left=x;
+ if(host.style.top!==y)host.style.top=y;
  resizeHud();
- const value=top+'px';if(host.style.top!==value)host.style.top=value;
 }
 function refreshDay(){if(!profile)return;const d=day();if(lastDay===d)return;lastDay=d;if(stats.day!==d){stats=empty();render();}akvRuntimeGuard.send({account:profile,type:'akvDailyGet'}).then(s=>{if(s?.account===profile&&s.day===day()){stats=s;render();}}).catch(()=>{});}
-// Find the game wallet to position the HUD.
+// Detect only the top-left bar containing the game clock, wallet and bank/star.
+const clockMarker=/(?:\d{1,2}:\d{2}|🕒|⏱️?|🕐|🕑)/u;
+const moneyMarker=/💰\uFE0F?\s*\d/u;
+const balanceMarker=/(?:🏦|🏛️?|⭐|🌟)/u;
+function validGameHud(el){
+ const text=el?.textContent||'';
+ if(text.length>350||!clockMarker.test(text)||!moneyMarker.test(text)||!balanceMarker.test(text)||!visible(el))return false;
+ const r=el.getBoundingClientRect();
+ return r.left>=-2&&r.left<=48&&r.top>=-2&&r.top<=48&&r.width>=100&&r.width<=innerWidth+2&&r.height>0&&r.height<=120;
+}
 function validHudAnchor(el){if(!visible(el))return false;const r=el.getBoundingClientRect();return r.left>=-2&&r.left<Math.min(600,innerWidth*.7)&&r.top>=-2&&r.top<100&&r.width>0&&r.width<=260&&r.height>0&&r.height<=75&&/^💰\uFE0F?\s*\d/u.test((el.textContent||'').trim());}
-function findHudAnchor(){if(moneyEl&&validHudAnchor(moneyEl)){scanDelay=500;return moneyEl;}
+function findGameHud(){
+ if(gameHudEl&&validGameHud(gameHudEl)){scanDelay=500;return gameHudEl;}
+ if(moneyEl&&validHudAnchor(moneyEl)){
+  for(let el=moneyEl.parentElement,i=0;el&&el!==document.body&&i<8;el=el.parentElement,i++)if(validGameHud(el)){scanDelay=500;return el;}
+ }else moneyEl=null;
  const now=performance.now();
- if(!moneyEl&&now<nextScan)return null;
+ if(now<nextScan)return null;
  nextScan=now+scanDelay;scanDelay=Math.min(scanDelay*2,5000);
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const matches=new Set();let node;while(node=walker.nextNode()){if(!node.nodeValue.includes('💰'))continue;for(let e=node.parentElement,i=0;e&&i<5;e=e.parentElement,i++){if(validHudAnchor(e)){matches.add(e);break;}}}if(matches.size!==1)return null;
- scanDelay=500;nextScan=0;return [...matches][0];}
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),panels=new Set(),wallets=new Set();let node;
+ while(node=walker.nextNode()){
+  if(!node.nodeValue.includes('💰')&&!clockMarker.test(node.nodeValue)&&!balanceMarker.test(node.nodeValue))continue;
+  for(let el=node.parentElement,i=0;el&&el!==document.body&&i<8;el=el.parentElement,i++){
+   if(node.nodeValue.includes('💰')&&validHudAnchor(el))wallets.add(el);
+   if(validGameHud(el)){panels.add(el);break;}
+  }
+ }
+ const walletOptions=[...wallets].filter(el=>![...wallets].some(other=>other!==el&&el.contains(other)));
+ if(walletOptions.length===1)moneyEl=walletOptions[0];
+ // If nested matching wrappers exist, prefer the innermost complete bar.
+ const options=[...panels].filter(el=>![...panels].some(other=>other!==el&&el.contains(other)));
+ if(options.length!==1)return null;
+ scanDelay=500;nextScan=0;return options[0];
+}
 const placeNames={hospital:'🏥 Slimnīca',park:'🌳 Parks',mine:'⛏️ Raktuves',pizzeria:'🍕 Picērija',bar:'Bārs',bowling:'Boulings',salon:'Salons',cinema:'Kino',tirgus:'Tirgus',kalns:'Kalns',games:'Spēles'};
 function moneyContext(w){const location=w.kind==='home'?(w.mine===true?'🏠 Mājās':w.mine===false?'Ciemos':'Māja'):(w.kind?(Object.hasOwn(placeNames,w.kind)?placeNames[w.kind]:w.kind):'');return {location};}
 function updateView(s){if(s?.account===profile&&s.day===day()){stats=s;render();}}
@@ -365,7 +398,7 @@ function poll(){
   sampleJob();
   submitBalance();
   if(access() && show && document.visibilityState==='visible'){
-   moneyEl=findHudAnchor();
+   gameHudEl=findGameHud();
    positionHud();
   }
  }catch(e){/* Never interfere with the game. */}}

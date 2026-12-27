@@ -1,5 +1,11 @@
 # Versiju vēsture
 
+## 2.0.9 beta (27.12.2026.)
+
+- Atjaunota statistikas joslas darbība pēc spēles atjauninājuma.
+- Automātiska statistikas joslas platuma pielāgošana spēles oriģinālajam panelim.
+- VirusTotal pārbaude veiksmīga: [0/66 detekciju](https://www.virustotal.com/gui/file/084a591ef61904e78efb4c019275265211c9172077871795704165989123eace).
+
 ## 2.0.7 beta · 26.12.2026.
 
 - Pievienota tirgus pircēju un ienākumu uzskaite.
