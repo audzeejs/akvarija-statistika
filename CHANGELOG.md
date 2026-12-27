@@ -1,5 +1,11 @@
 # Versiju vēsture
 
+## 2.0.11 beta (28.12.2026.)
+
+- Labota statistikas joslas redzamība tirgus minispēlē.
+- Tirgus laikā josla pārvietojas uz ekrāna labo pusi.
+- VirusTotal pārbaude: [0/66 detekciju](https://www.virustotal.com/gui/file/275f548d450f0685ae95660ceb75eedcb0ec813befe008b14565a9f28bd60b35).
+
 ## 2.0.9 beta (27.12.2026.)
 
 - Atjaunota statistikas joslas darbība pēc spēles atjauninājuma.

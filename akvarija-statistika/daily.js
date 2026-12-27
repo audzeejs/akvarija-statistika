@@ -42,6 +42,7 @@ const day=()=>dateFmt.format(new Date());
 const empty=()=>({day:day(),fish:0,pizza:0,mine:0,market:0,earned:0,spent:0,savedIn:0,savedOut:0,fishIncome:0,pizzaIncome:0,mineIncome:0,marketIncome:0,hospitalCount:0,hospitalNet:0,hospitalKnown:false,otherIncome:0});
 let stats=empty(),show=true,host=null,fields={},lastDay='',ready=false;
 let moneyEl=null,gameHudEl=null,hudBounds=null,nextScan=0,scanDelay=500;
+let marketMarkerEl=null,marketMode=false,nextMarketScan=0,lastGameHudWidth=null;
 let financeSample=null,lastHospitalSignature=null,lastSent=null,needsBaseline=true,lastFocus=null;
 let balanceGeneration=0;
 const moneySession=String(Date.now())+'-'+Math.random().toString(36).slice(2);
@@ -105,7 +106,7 @@ function buildHud(){
  host.id='akv-daily-hud';
  host.dataset.akvTheme=hudTheme;
  host.setAttribute('aria-label','Šodienas aktivitāšu statistika');
- host.style.cssText='all:initial;position:fixed;left:12px;top:56px;z-index:1000;pointer-events:none;width:max-content;transform-origin:top left';
+ host.style.cssText='all:initial;position:fixed;left:12px;top:56px;z-index:1000;pointer-events:none;width:max-content;transform-origin:top left;margin:0;padding:0;border:0;max-width:none;max-height:none;overflow:visible;background:transparent';
  const root=host.attachShadow({mode:'closed'});
  const css=document.createElement('style');
  css.textContent=`
@@ -129,6 +130,7 @@ function buildHud(){
   .limit-near{color:#f6d365}
   .limit-done{color:#f18a99}
   .billHud{display:flex;pointer-events:auto}
+  :host([data-akv-market="true"]) .billHud{pointer-events:none}
   .billHud[hidden]{display:none}
   .billInner{position:relative;overflow:hidden;border-radius:14px;flex:auto;border:1px solid #66597c}
   .billLabels{position:relative;z-index:1;padding:0 6px;color:#e2d4f8}
@@ -214,7 +216,7 @@ function buildHud(){
 function render(){
  if(!ready||akvRuntimeGuard.signal.aborted)return;
  if(!host)buildHud();
- if(!host.isConnected)document.body.append(host);host.style.display=show&&access()?'block':'none';const s=stats.day===day()?stats:empty();for(const k of ['fish','pizza','mine','hospitalCount','market','earned','spent','savings','net','fishIncome','pizzaIncome','mineIncome','hospitalNet','marketIncome','otherIncome']){const n=k==='net'?Number(s.earned||0)-Number(s.spent||0)+Number(s.walletEstimate||0):k==='savings'?Number(s.savedIn||0)-Number(s.savedOut||0):Number(s[k]||0);const text=((k==='net'||k==='savings')&&n>0?'+':'')+n.toLocaleString('lv-LV');const isHospital=k==='hospitalCount'||k==='hospitalNet';const waiting=isHospital&&!s.hospitalKnown;const estimate=k==='net'&&s.walletEstimate;
+ if(!host.isConnected)document.body.append(host);host.style.setProperty('display',show&&access()?'block':'none',marketMode?'important':'');if(!show||!access())setMarketHud(false);const s=stats.day===day()?stats:empty();for(const k of ['fish','pizza','mine','hospitalCount','market','earned','spent','savings','net','fishIncome','pizzaIncome','mineIncome','hospitalNet','marketIncome','otherIncome']){const n=k==='net'?Number(s.earned||0)-Number(s.spent||0)+Number(s.walletEstimate||0):k==='savings'?Number(s.savedIn||0)-Number(s.savedOut||0):Number(s[k]||0);const text=((k==='net'||k==='savings')&&n>0?'+':'')+n.toLocaleString('lv-LV');const isHospital=k==='hospitalCount'||k==='hospitalNet';const waiting=isHospital&&!s.hospitalKnown;const estimate=k==='net'&&s.walletEstimate;
 const shown=waiting?'0':estimate?'≈'+text:text;
 if(k==='net'){
  fields.net.parentElement.children[0].textContent=estimate?'':'Σ';
@@ -227,11 +229,83 @@ if(Object.hasOwn(dailyLimits,k)){
  if(fields[k].className!==status)fields[k].className=status;
 }
 if(k==='net'||k==='hospitalNet')fields[k].className=n<0?'negative':n>0?'positive':'';if(isHospital){fields[k].style.opacity=waiting?'0.65':'';fields[k].parentElement.title=waiting?'Slimnīca: šodienas dati vēl nav saņemti':fields[k].parentElement.getAttribute('aria-label');}}fields.earned.parentElement.children[0].textContent=s.incomeMismatch?'↑*':'↑';renderBillHud();resizeHud();}
+// Detect the market's own task text, not the general location name.
+const marketMarker=/(?:gaidām\s+pircēju|pircēji\s*:\s*\d{1,3}\s*\/\s*100|rindā\s+vēl\s*\d{1,3})/iu;
+function validMarketMarker(el){
+ if(!el||host?.contains(el)||el.closest?.('script,style,input,textarea,[contenteditable=true],[role=log],[role=feed],[class*="chat" i],[id*="chat" i]'))return false;
+ const text=el.textContent||'';
+ if(text.length>240||!marketMarker.test(text)||!visible(el)||el.checkVisibility?.({opacityProperty:true,visibilityProperty:true})===false)return false;
+ const r=el.getBoundingClientRect();
+ return r.left>=-2&&r.left<=Math.min(400,innerWidth*.5)&&r.top>=-2&&r.top<=180&&r.width>0&&r.height>0&&r.height<=110;
+}
+function findMarketMarker(){
+ if(validMarketMarker(marketMarkerEl))return marketMarkerEl;
+ marketMarkerEl=null;
+ const now=performance.now();if(now<nextMarketScan)return null;
+ nextMarketScan=now+(financeSample?.kind==='tirgus'||marketMode?500:2500);
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node,count=0;
+ while((node=walker.nextNode())&&++count<=12000){
+  if(!/(?:gaidām|pircēji|rindā)/iu.test(node.nodeValue||''))continue;
+  for(let el=node.parentElement,i=0;el&&el!==document.body&&i<5;el=el.parentElement,i++)if(validMarketMarker(el))return marketMarkerEl=el;
+ }
+ return null;
+}
+// A manual, non-interactive popover can sit above the market overlay without
+// touching game elements or intercepting clicks. Unsupported browsers use z-index.
+function setMarketHud(active){
+ if(!host)return;
+ marketMode=active;
+ if(active){
+  host.dataset.akvMarket='true';
+  // The game's body.inmarket child rule also matches our host. Override only our HUD.
+  host.style.setProperty('display','block','important');
+  host.style.setProperty('visibility','visible','important');
+  host.style.setProperty('opacity','1','important');
+  host.style.zIndex='2147483647';
+  if(typeof host.showPopover==='function'){
+   try{
+    if(!host.hasAttribute('popover'))host.setAttribute('popover','manual');
+    if(!host.matches(':popover-open'))host.showPopover();
+   }catch{}
+  }
+ }else{
+  if(host.hasAttribute('popover')){
+   try{if(host.matches(':popover-open'))host.hidePopover();}catch{}
+   host.removeAttribute('popover');
+  }
+  delete host.dataset.akvMarket;
+  host.style.setProperty('display',show&&access()?'block':'none');
+  host.style.setProperty('visibility','initial');
+  host.style.setProperty('opacity','initial');
+  host.style.zIndex='1000';
+ }
+}
+function marketHudLayout(viewportWidth,rememberedWidth){
+ // On narrow screens use the lower right instead of covering the left task card.
+ const target=rememberedWidth??null;
+ const top=viewportWidth>=740;
+ const left=top?Math.min(340,Math.max(12,viewportWidth-300)):12;
+ return {top,bounds:{left,width:target??undefined}};
+}
 // Match the actual rendered game HUD, including game zoom and changing digits.
 function positionHud(){
- if(!host||!host.isConnected||!show)return;
- let left=12,top=56;
+ if(!host||!host.isConnected||!show||!access())return;
  hudBounds=null;
+ if(gameHudEl&&validGameHud(gameHudEl)){
+  const r=gameHudEl.getBoundingClientRect();
+  lastGameHudWidth=r.width;
+ }
+ const market=document.body.classList?.contains('inmarket')===true||!!findMarketMarker();
+ if(market){
+  const layout=marketHudLayout(innerWidth,lastGameHudWidth);
+  hudBounds=layout.bounds;
+  host.style.left='auto';host.style.right='12px';
+  host.style.top=layout.top?'64px':'auto';host.style.bottom=layout.top?'auto':'12px';
+  host.style.transformOrigin=layout.top?'top right':'bottom right';
+  setMarketHud(true);resizeHud();return;
+ }
+ setMarketHud(false);
+ let left=12,top=56;
  if(gameHudEl&&validGameHud(gameHudEl)){
   const r=gameHudEl.getBoundingClientRect();
   left=Math.max(0,r.left);top=r.bottom+4;
@@ -242,6 +316,7 @@ function positionHud(){
  const x=left+'px',y=top+'px';
  if(host.style.left!==x)host.style.left=x;
  if(host.style.top!==y)host.style.top=y;
+ host.style.right='auto';host.style.bottom='auto';host.style.transformOrigin='top left';
  resizeHud();
 }
 function refreshDay(){if(!profile)return;const d=day();if(lastDay===d)return;lastDay=d;if(stats.day!==d){stats=empty();render();}akvRuntimeGuard.send({account:profile,type:'akvDailyGet'}).then(s=>{if(s?.account===profile&&s.day===day()){stats=s;render();}}).catch(()=>{});}
@@ -392,7 +467,7 @@ function sampleJob(){
 function poll(){
  if(!akvRuntimeGuard.alive())return;
  heartbeat();
- if(!access()){if(host)host.style.display='none';return}
+ if(!access()){if(host){setMarketHud(false);host.style.setProperty('display','none','important');}return}
  try{
   refreshDay();
   sampleJob();
