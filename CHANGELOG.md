@@ -1,5 +1,15 @@
 # Versiju vēsture
 
+## 2.0.26 beta (28.12.2026.)
+
+- Tumšais un gaišais motīvs; Nunito Bold fonts tumšajā motīvā.
+- Automātiska paneļa izmēra pielāgošana spēles saskarnei.
+- Izvēle starp divu vai trīs rindu izkārtojumu; divu rindu režīmā uzlabota salasāmība.
+- Pārkārtota iestatījumu sadaļa.
+- Tirgū statistikas panelis novietots kreisajā apakšējā stūrī.
+- Plūstoša statistikas paneļa paslēpšana spēles atbalsta paziņojumu un augšējā paneļa ikonu paskaidrojumu laikā.
+- VirusTotal pārbaude: [0/61 detekciju](https://www.virustotal.com/gui/file/943bbb2f382956c33b38fcda6299fce1372b8a6d85a6ade85b17db502a86898e).
+
 ## 2.0.11 beta (28.12.2026.)
 
 - Labota statistikas joslas redzamība tirgus minispēlē.
@@ -28,7 +38,7 @@
 
 ## 2.0.2 beta · 22.12.2026.
 
-Pastiprināta paplašinājuma iekšējo ziņojumu, Twitch autorizācijas un API pieprasījumu validācija. Noņemta autorizācijas lapas satura īslaicīga paslēpšana. Testa versija aizstāj iepriekšējo ZIP; Microsoft atzinums vēl tiek gaidīts.
+Pastiprināta paplašinājuma iekšējo ziņojumu, Twitch autorizācijas un API pieprasījumu validācija. Noņemta autorizācijas lapas satura īslaicīga paslēpšana. Testa versija aizstāj iepriekšējo ZIP.
 
 ## 2.0.1 beta · 22.12.2026.
 

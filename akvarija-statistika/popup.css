@@ -31,3 +31,13 @@ details{margin-top:12px;color:#c4c0db;font-size:12px}summary{cursor:pointer;colo
 #hudReset{font-size:12px;padding:4px 9px;background:#ffffff0b;border:1px solid #ffffff26}
 #hudReset:enabled:hover{background:#ffffff1a}
 #hudScale{grid-column:1/-1;width:100%;margin:0;height:20px;cursor:pointer;accent-color:#62dace}
+
+/* Keep appearance and HUD preferences together, above account controls. */
+.appearance .setting-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.appearance .setting-field>span{font-size:13px;font-weight:550;min-width:0}
+.appearance .setting-field select{flex:0 1 54%;width:54%;min-width:0;padding:7px 8px}
+.hud-settings{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.hud-settings .check{margin-bottom:10px;gap:8px;font-size:13px}
+.hud-settings .check input{margin:0;flex:none}
+.hud-settings .mode-note{line-height:1.35}
+.hud-settings .hud-size{margin-top:10px;padding-top:9px}

@@ -1,4 +1,4 @@
-/* Warm light theme; all original dark-theme rules remain unchanged. */
+/* Light motif overrides for the dark default. */
 :root[data-akv-theme="light"]{
  color-scheme:light;
  --bg:#f4dfbf;--panel:#fff2dc;--line:#c39769;

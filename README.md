@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0.11 beta
+# Akvārija statistika · 2.0.26 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0.11 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.11-beta-TIRGUS-CSS.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.26 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.26-beta-IESTATIJUMI.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -14,11 +14,11 @@ Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](h
 
 ![Spēles joslas piemērs ar dienas darbu skaitu, peļņu, bilanci un rēķiniem](docs/josla.webp)
 
-**Kāpēc pie zivs ir divi skaitļi?** Otrajā rindā redzi, cik esi paveicis, bet trešajā – cik par to nopelnīji. Piemērā noķertas **48 zivis** un par tām saņemtas **1200 monētas**.
+**Kāpēc pie zivs ir divi skaitļi?** Pirmajā statistikas rindā redzi, cik esi paveicis, bet otrajā - cik par to nopelnīji. Trīs rindu izkārtojumā finanses un rēķini atrodas trešajā rindā. Piemērā noķertas **48 zivis** un par tām saņemtas **1200 monētas**.
 
 Dienas bilance ir ienākumi mīnus izdevumi. Piemērā 3000 − 800 = **+2200**. Krājkonta izmaiņas redzamas atsevišķi. Pie ⚡ pirmā summa ir par elektrību, otrā – par apsaimniekošanu.
 
-Joslas izmēru vari mainīt iestatījumos. Sadaļā **Izskats** vari izvēlēties gaišo vai tumšo motīvu. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
+Sadaļā **Izskats un spēles panelis** vari izvēlēties tumšo vai gaišo motīvu, divu vai trīs rindu izkārtojumu un pielāgot joslas platumu. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
 
 ## Uzstādīšana
 
@@ -50,9 +50,9 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-✅ **2.0.11 beta · VirusTotal pārbaude (28.12.2026.)**
+✅ **2.0.26 beta · VirusTotal pārbaude (28.12.2026.)**
 
-**[0/66 detekciju](https://www.virustotal.com/gui/file/275f548d450f0685ae95660ceb75eedcb0ec813befe008b14565a9f28bd60b35)**
+**[0/61 detekciju](https://www.virustotal.com/gui/file/943bbb2f382956c33b38fcda6299fce1372b8a6d85a6ade85b17db502a86898e)**
 
 ## Dati un atbalsts
 

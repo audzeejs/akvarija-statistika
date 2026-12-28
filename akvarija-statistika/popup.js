@@ -22,7 +22,7 @@ const status=el('status'),main=document.querySelector('main');
 let timer,revision=0;
 async function draw(){
  const rev=++revision;
- const local=await chrome.storage.local.get(['akvActive199','akvCloud1993','akvDailyVisible','akvHudScale']);
+ const local=await chrome.storage.local.get(['akvActive199','akvCloud1993','akvDailyVisible','akvHudScale','akvHudLayout']);
  if(rev!==revision)return;
  const c=local.akvCloud1993||{},id=local.akvActive199;
  const open=!!(id&&id===c.id&&c.login&&Date.now()<c.until);
@@ -39,6 +39,7 @@ async function draw(){
  timer=setTimeout(draw,Math.max(1,c.until-Date.now()+10));
  el('dailyVisible').checked=local.akvDailyVisible!==false;el('dailyVisible').disabled=false;
  showHudSize(local.akvHudScale);
+ showHudLayout(local.akvHudLayout);
  if(!current)navigate('history');
  el('who').textContent='●  '+c.login;
  const date=c.last?new Date(c.last).toLocaleString('lv-LV',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
@@ -57,6 +58,15 @@ async function send(m){
  }catch(e){status.textContent=e.message}
 }
 el('claim').onclick=async()=>{const account=(await chrome.storage.local.get('akvActive199')).akvActive199;if(confirm('Piesaistīt šim kontam visu iepriekšējo vēsturi?'))send({type:'claim199',account})};
+const layoutSelect=el('hudLayout');
+function showHudLayout(value){
+ layoutSelect.value=value==='two'?'two':'three';
+ el('hudLayoutNote').hidden=layoutSelect.value!=='two';
+}
+layoutSelect.onchange=()=>{
+ showHudLayout(layoutSelect.value);
+ chrome.storage.local.set({akvHudLayout:layoutSelect.value});
+};
 const slider=el('hudScale');
 function showHudSize(value){
  slider.value=Number.isFinite(value)?value:100;
@@ -72,7 +82,7 @@ slider.oninput=()=>saveHudSize(Number(slider.value));
 el('hudReset').onclick=()=>saveHudSize(100);
 el('dailyVisible').onchange=()=>chrome.storage.local.set({akvDailyVisible:el('dailyVisible').checked});
 for(const k of ['connect','logout','sync'])el(k).onclick=()=>send({cloud:k});
-chrome.storage.onChanged.addListener((c,a)=>{if(a==='local'&&(c.akvCloud1993||c.akvActive199))draw()});
+chrome.storage.onChanged.addListener((c,a)=>{if(a!=='local')return;if(c.akvHudLayout)showHudLayout(c.akvHudLayout.newValue);if(c.akvCloud1993||c.akvActive199)draw()});
 draw();
 chrome.storage.local.get('akvCloud1993').then(s=>{if(s.akvCloud1993?.id||s.akvCloud1993?.pending)send({cloud:'sync'})});
 el('admin').onclick=()=>chrome.tabs.create({url:'https://akvastats.vps.webdock.cloud/auth/admin'});

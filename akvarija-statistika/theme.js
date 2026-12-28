@@ -2,7 +2,8 @@
 (()=>{
  'use strict';
  const key='akvTheme',select=document.getElementById('akvTheme');
- const valid=value=>value==='light'?'light':'dark';
+ // Preserve light; map the retired dark option and missing values to the current dark theme.
+ const valid=value=>value==='light'?'light':'new-dark';
  let revision=0;
  function apply(value){
   const theme=valid(value);
@@ -17,6 +18,6 @@
  if(select)select.addEventListener('change',async()=>{
   ++revision;
   try{await chrome.storage.local.set({[key]:valid(select.value)});}
-  catch{try{apply((await chrome.storage.local.get(key))[key]);}catch{apply('dark');}}
+  catch{try{apply((await chrome.storage.local.get(key))[key]);}catch{apply('new-dark');}}
  });
 })();

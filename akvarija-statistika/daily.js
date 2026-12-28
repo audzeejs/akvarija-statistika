@@ -84,22 +84,117 @@ function renderBillHud(){
 }
 const dailyLimits=Object.freeze({fish:100,pizza:100,mine:100,hospitalCount:100,market:100});
 function limitClass(k,n,waiting=false){if(waiting||!Object.hasOwn(dailyLimits,k)||!Number.isFinite(n))return '';const limit=dailyLimits[k];return n>=limit?'limit-done':n>=limit-10?'limit-near':'';}
-let hudPercent=100,hudTheme="dark";
-function applyHudTheme(value){hudTheme=value==="light"?"light":"dark";if(host)host.dataset.akvTheme=hudTheme;}
+let hudPercent=100,hudTheme="new-dark",hudLayout="three",hudRows=null;
+let nunitoFace=null,nunitoLoading=null;
+// Bundled SIL OFL font only; no external font service or game-server requests.
+function loadHudNunito(){
+ if(nunitoFace||nunitoLoading||typeof FontFace!=='function'||!document.fonts)return;
+ nunitoLoading=Promise.resolve().then(async()=>{
+  const response=await fetch(chrome.runtime.getURL('fonts/Nunito-Bold.ttf'));
+  if(!response.ok)throw Error('Nunito unavailable');
+  const face=new FontFace('AkvNunito',await response.arrayBuffer(),{weight:'700',style:'normal'});
+  await face.load();
+  if(akvRuntimeGuard.signal.aborted)return;
+  document.fonts.add(face);nunitoFace=face;
+  resizeHud();
+ }).catch(()=>{}).finally(()=>{nunitoLoading=null;});
+}
+function applyHudTheme(value){
+ hudTheme=value==="light"?"light":"new-dark";
+ if(host)host.dataset.akvTheme=hudTheme;
+ if(hudTheme==="new-dark")loadHudNunito();
+}
+// Move existing cells between rows; do not rebuild or reset statistics.
+function applyHudLayout(value){
+ hudLayout=value==='two'?'two':'three';
+ if(!host||!hudRows)return;
+ host.dataset.akvLayout=hudLayout;
+ const {counts,income,finance}=hudRows;
+ const two=hudLayout==='two';
+ const totals=['earned','spent','savings','net'].map(k=>fields[k].parentElement);
+ const other=fields.otherIncome.parentElement,bill=fields.billPanel;
+ if(two){
+  counts.append(...totals);
+  income.append(other,bill);
+ }else{
+  finance.append(other,...totals,bill);
+ }
+ finance.hidden=two;
+}
+const HUD_MIN_FONT=11;
+function hudFontFloor(natural,layoutWidth,theme,layout){
+ if(layout!=='two')return 0;
+ const base=theme==='light'?13:14;
+ const zoom=layoutWidth>0?natural/layoutWidth:1;
+ return HUD_MIN_FONT/(base*Math.max(0.01,zoom));
+}
 // The slider is relative to the measured game HUD (100% matches its outer width).
-function hudScaleFor(naturalWidth,viewportWidth,percent,bounds){
+function hudScaleFor(naturalWidth,viewportWidth,percent,bounds,minScale=0){
  const requested=Number.isFinite(percent)?Math.max(60,Math.min(160,percent))/100:1;
  const natural=Math.max(1,naturalWidth);
  const left=bounds?.left??12;
  const available=Math.max(1,viewportWidth-left-12);
  const target=(bounds?.width??natural)*requested;
- return Math.min(target,available)/natural;
+ return Math.min(Math.max(target,natural*minScale),available)/natural;
+}
+// offsetWidth is unzoomed layout pixels; DOMRect is in viewport CSS pixels.
+// Remove our own current transform from DOMRect, keeping any ancestor zoom.
+function hudNaturalWidth(el){
+ const own=Number(/^scale\(([^)]+)\)$/.exec(el.style.transform)?.[1])||1;
+ const rendered=el.getBoundingClientRect().width;
+ return rendered>0&&own>0?rendered/own:Math.max(1,el.offsetWidth);
+}
+function hudEffectiveZoom(el){
+ return el.offsetWidth>0?hudNaturalWidth(el)/el.offsetWidth:1;
 }
 function resizeHud(){
- if(!host?.isConnected||!show||!access())return;
- const size=hudScaleFor(host.offsetWidth,innerWidth,hudPercent,hudBounds);
+ if(!host?.isConnected||!show||!access()||!host.offsetWidth)return;
+ const natural=hudNaturalWidth(host);
+ const floor=hudFontFloor(natural,host.offsetWidth,hudTheme,hudLayout);
+ const size=hudScaleFor(natural,innerWidth,hudPercent,hudBounds,floor);
  const transform='scale('+size+')';
  if(host.style.transform!==transform)host.style.transform=transform;
+}
+// The game's donation hint is a child of its coffee button. Watch only
+// the rendered hint, not the permanently present button or its class.
+function visibleHudHint(hint){
+ if(!hint||!hint.isConnected||!hint.getClientRects().length)return false;
+ if(hint.checkVisibility?.({opacityProperty:true,visibilityProperty:true,checkOpacity:true,checkVisibilityCSS:true})===false)return false;
+ const style=getComputedStyle(hint);
+ if(style.display==='none'||style.visibility!=='visible'||Number(style.opacity)<=0.01)return false;
+ // Fallback for browsers without checkVisibility, including ancestor fades.
+ if(typeof hint.checkVisibility!=='function'){
+  for(let el=hint.parentElement;el;el=el.parentElement){
+   const cs=getComputedStyle(el);
+   if(cs.display==='none'||cs.visibility!=='visible'||Number(cs.opacity)<=0.01)return false;
+  }
+ }
+ const r=hint.getBoundingClientRect();
+ return r.width>1&&r.height>1&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight;
+}
+function supportHintVisible(){
+ return visibleHudHint(document.querySelector('#donatechip .donbub'));
+}
+// Only the game's own tooltip while hovering its top bar. Keep the HUD
+// hidden through the tooltip's exit animation, but not for unrelated tips.
+let activeTopbarTip=null;
+function topbarTooltipVisible(){
+ const bar=document.getElementById('topbar'),tip=document.getElementById('tip');
+ if(!visibleHudHint(tip)){activeTopbarTip=null;return false;}
+ const text=(tip.textContent||'').trim();
+ if(!text){activeTopbarTip=null;return false;}
+ if(bar?.matches(':hover')){activeTopbarTip={tip,text};return true;}
+ if(activeTopbarTip?.tip===tip&&activeTopbarTip.text===text)return true;
+ activeTopbarTip=null;return false;
+}
+function updateSupportHint(){
+ if(!host?.isConnected||!akvRuntimeGuard.alive())return;
+ const enabled=show&&access()&&document.visibilityState==='visible';
+ const hoverHint=enabled&&topbarTooltipVisible();
+ if(!enabled)activeTopbarTip=null;
+ const hide=enabled&&(supportHintVisible()||hoverHint);
+ if(hide){if(host.dataset.akvSupport!=='true')host.dataset.akvSupport='true';}
+ else if(host.hasAttribute('data-akv-support'))delete host.dataset.akvSupport;
 }
 function buildHud(){
  host=document.createElement('div');
@@ -111,15 +206,22 @@ function buildHud(){
  const css=document.createElement('style');
  css.textContent=`
   *{box-sizing:border-box}
-  .panel{display:grid;grid-template-columns:minmax(58px,max-content) repeat(4,minmax(46px,max-content)) minmax(max-content,1fr);
-   min-width:min(434px,calc(100vw - 24px));gap:3px 4px;color:#f5efff;
+  .panel{display:flex;flex-direction:column;align-items:stretch;
+   min-width:min(434px,calc(100vw - 24px));gap:3px;color:#f5efff;
    font:600 11.5px/1.2 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-  .row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:stretch;
+  .panel{opacity:1;visibility:visible;transition:opacity 140ms ease,visibility 0s linear}
+  :host([data-akv-support="true"]) .panel{opacity:0;visibility:hidden;transition:opacity 140ms ease,visibility 0s linear 140ms;pointer-events:none!important}
+  :host([data-akv-support="true"]) .panel *{pointer-events:none!important}
+  @media(prefers-reduced-motion:reduce){
+   .panel,:host([data-akv-support="true"]) .panel{transition:none}
+  }
+  .row{display:flex;align-items:stretch;gap:4px;
    padding:4px;min-height:32px;background:#161428e8;border:1px solid #49445c99;border-radius:18px}
-  .summary,.item,.billInner,.billLabels{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-  .item{border-radius:14px;background:#ffffff0b;padding:0 4px;min-height:22px}
-  .summary{gap:3px;align-items:stretch}
-  .summary>*{flex:auto}
+  .item,.billInner,.billLabels{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .item{border-radius:14px;background:#ffffff0b;padding:0 4px;min-height:22px;flex:1 0 auto}
+  .counts .item{flex:1 1 0;min-width:max-content}
+  .row[hidden]{display:none}
+  :host([data-akv-layout="two"]) .counts .item{flex:1 0 auto;min-width:auto}
   .income .item{gap:3px}
   .coin{width:.78em;height:.78em;flex:none;border-radius:50%;background:#ffcf56;border:1px solid #ffdf86;box-shadow:inset 0 0 0 1px #b8761d;display:grid;place-items:center}
   .coin::after{content:"";height:52%;width:18%;background:#a86a15;border-radius:1px}
@@ -129,7 +231,7 @@ function buildHud(){
   .otherIncome{color:#d6cfe3}
   .limit-near{color:#f6d365}
   .limit-done{color:#f18a99}
-  .billHud{display:flex;pointer-events:auto}
+  .billHud{display:flex;flex:1 0 auto;pointer-events:auto}
   :host([data-akv-market="true"]) .billHud{pointer-events:none}
   .billHud[hidden]{display:none}
   .billInner{position:relative;overflow:hidden;border-radius:14px;flex:auto;border:1px solid #66597c}
@@ -138,6 +240,22 @@ function buildHud(){
   .billTrack{position:absolute;inset:0;display:flex;background:#30283f}
   .billElectric{background:#65442c}
   .billManagement{background:#403459}
+  :host([data-akv-theme="new-dark"]) .panel{color:#f2f5fa;font-family:"AkvNunito","Segoe UI",system-ui,sans-serif;font-size:14px;font-weight:700}
+  :host([data-akv-theme="new-dark"]) .row{
+   background:linear-gradient(180deg,rgba(39,44,58,.97) 0%,rgba(29,34,47,.97) 48%,rgba(21,25,37,.97) 100%);
+   border-color:#707b8b9e;border-radius:11px;
+   box-shadow:inset 0 1px 0 #ffffff17,0 1px 2px #090e1660;
+  }
+  :host([data-akv-theme="new-dark"]) .item{
+   border-radius:7px;background:#11162255;
+   box-shadow:inset 0 1px 0 #ffffff0f;
+  }
+  :host([data-akv-theme="new-dark"]) .otherIncome{color:#e0e6f0}
+  :host([data-akv-theme="new-dark"]) .billInner{border-radius:8px;border-color:#626d819e}
+  :host([data-akv-theme="new-dark"]) .billLabels{color:#eef2f8}
+  :host([data-akv-theme="new-dark"]) .billTrack{background:#202535}
+  :host([data-akv-theme="new-dark"]) .billElectric{background:#63492f}
+  :host([data-akv-theme="new-dark"]) .billManagement{background:#30384d}
   :host([data-akv-theme="light"]) .panel{color:#2c1a10;font-size:13px;font-weight:700}
   :host([data-akv-theme="light"]) .row{
    background:
@@ -163,20 +281,17 @@ function buildHud(){
   :host([data-akv-theme="light"]) .billElectric{background:#f4d395}
   :host([data-akv-theme="light"]) .billManagement{background:#f2d5b5}
   @media(max-width:540px){
-   .panel{grid-template-columns:repeat(5,minmax(max-content,1fr));min-width:min(300px,calc(100vw - 24px))}
-   .summary{grid-column:1/-1}
-   .row{row-gap:3px;border-radius:14px}
+   .panel{min-width:min(300px,calc(100vw - 24px))}
+   .row{gap:3px;border-radius:14px}
   }
  `;
  const panel=document.createElement('div');
  panel.className='panel';
- function makeRow(name,items,summary){
+ function makeRow(name,items){
   const row=document.createElement('div');
   row.className='row '+name;
-  row.setAttribute('aria-label',name==='income'?'Ienākumi':'Šodien');
-  const end=document.createElement('div');
-  end.className='summary';
-  for(const [key,icon,title] of [...items,...summary]){
+  row.setAttribute('aria-label',name==='counts'?'Šodienas aktivitātes':name==='income'?'Ienākumi pa darbiem':'Finanses un rēķini');
+  for(const [key,icon,title] of items){
    const item=document.createElement('span');
    item.className='item '+key;
    item.setAttribute('aria-label',title);
@@ -185,33 +300,37 @@ function buildHud(){
    symbol.textContent=icon;
    fields[key]=document.createElement('span');
    item.append(symbol,fields[key]);
-   if(name==='income'){
+   if(name==='income'||key==='otherIncome'){
     const coin=document.createElement('span');
     coin.className='coin';
     coin.setAttribute('aria-hidden','true');
     item.append(coin);
     item.setAttribute('aria-label',title+' monētās');
    }
-   (items.some(entry=>entry[0]===key)?row:end).append(item);
+   row.append(item);
   }
-  row.append(end);
   panel.append(row);
-  return end;
+  return row;
  }
- makeRow('counts',[
+ const counts=makeRow('counts',[
   ['fish','🐟','Noķertās zivis'],['pizza','🍕','Nodotās picas'],
   ['mine','⛏️','Pāršķeltie akmeņi'],['hospitalCount','🏥','Apstrādātie pacienti'],['market','🛒','Apkalpotie pircēji']
- ],[
+ ]);
+ const income=makeRow('income',[
+  ['fishIncome','🐟','Makšķerēšanas ienākumi'],['pizzaIncome','🍕','Picu samaksa ar dzeramnaudu'],
+  ['mineIncome','⛏️','Raktuvju ienākumi'],['hospitalNet','🏥','Slimnīcas neto peļņa'],['marketIncome','🛒','Tirgus ienākumi']
+ ]);
+ const footer=makeRow('finance',[
+  ['otherIncome','Citi:','Citi ienākumi'],
   ['earned','↑','Ienākumi'],['spent','↓','Izdevumi'],
   ['savings','🏦','Krājkonta izmaiņas'],['net','Σ','Dienas bilance']
  ]);
- const footer=makeRow('income',[
-  ['fishIncome','🐟','Makšķerēšanas ienākumi'],['pizzaIncome','🍕','Picu samaksa ar dzeramnaudu'],
-  ['mineIncome','⛏️','Raktuvju ienākumi'],['hospitalNet','🏥','Slimnīcas neto peļņa'],['marketIncome','🛒','Tirgus ienākumi']
- ],[['otherIncome','Citi:','Citi ienākumi']]);
  footer.append(makeBillHud());
+ hudRows={counts,income,finance:footer};
+ applyHudLayout(hudLayout);
  root.append(css,panel);
  document.body.append(host);
+ updateSupportHint();
 }
 function render(){
  if(!ready||akvRuntimeGuard.signal.aborted)return;
@@ -280,12 +399,9 @@ function setMarketHud(active){
   host.style.zIndex='1000';
  }
 }
-function marketHudLayout(viewportWidth,rememberedWidth){
- // On narrow screens use the lower right instead of covering the left task card.
- const target=rememberedWidth??null;
- const top=viewportWidth>=740;
- const left=top?Math.min(340,Math.max(12,viewportWidth-300)):12;
- return {top,bounds:{left,width:target??undefined}};
+function marketHudLayout(rememberedWidth){
+ // Stay clear of the market's task card, result panel and chat.
+ return {bottom:12,bounds:{left:12,width:rememberedWidth??undefined}};
 }
 // Match the actual rendered game HUD, including game zoom and changing digits.
 function positionHud(){
@@ -297,12 +413,14 @@ function positionHud(){
  }
  const market=document.body.classList?.contains('inmarket')===true||!!findMarketMarker();
  if(market){
-  const layout=marketHudLayout(innerWidth,lastGameHudWidth);
+  const layout=marketHudLayout(lastGameHudWidth);
   hudBounds=layout.bounds;
-  host.style.left='auto';host.style.right='12px';
-  host.style.top=layout.top?'64px':'auto';host.style.bottom=layout.top?'auto':'12px';
-  host.style.transformOrigin=layout.top?'top right':'bottom right';
-  setMarketHud(true);resizeHud();return;
+  setMarketHud(true);
+  const zoom=hudEffectiveZoom(host);
+  host.style.left=layout.bounds.left/zoom+'px';host.style.right='auto';
+  host.style.top='auto';host.style.bottom=layout.bottom/zoom+'px';
+  host.style.transformOrigin='bottom left';
+  resizeHud();return;
  }
  setMarketHud(false);
  let left=12,top=56;
@@ -313,25 +431,34 @@ function positionHud(){
  }else if(moneyEl&&validHudAnchor(moneyEl)){
   top=Math.max(56,Math.ceil(moneyEl.getBoundingClientRect().bottom+10));
  }
- const x=left+'px',y=top+'px';
+ const zoom=hudEffectiveZoom(host);
+ const x=left/zoom+'px',y=top/zoom+'px';
  if(host.style.left!==x)host.style.left=x;
  if(host.style.top!==y)host.style.top=y;
  host.style.right='auto';host.style.bottom='auto';host.style.transformOrigin='top left';
  resizeHud();
 }
 function refreshDay(){if(!profile)return;const d=day();if(lastDay===d)return;lastDay=d;if(stats.day!==d){stats=empty();render();}akvRuntimeGuard.send({account:profile,type:'akvDailyGet'}).then(s=>{if(s?.account===profile&&s.day===day()){stats=s;render();}}).catch(()=>{});}
-// Detect only the top-left bar containing the game clock, wallet and bank/star.
+// Detect the top-left bar containing the game clock, wallet and bank/status or temperature.
 const clockMarker=/(?:\d{1,2}:\d{2}|🕒|⏱️?|🕐|🕑)/u;
 const moneyMarker=/💰\uFE0F?\s*\d/u;
-const balanceMarker=/(?:🏦|🏛️?|⭐|🌟)/u;
+const balanceMarker=/(?:🏦|🏛️?|⭐|🌟|🖼️?)/u;
+const temperatureMarker=/[−-]?\d{1,2}\s*°(?:C)?/u;
 function validGameHud(el){
- const text=el?.textContent||'';
- if(text.length>350||!clockMarker.test(text)||!moneyMarker.test(text)||!balanceMarker.test(text)||!visible(el))return false;
+ if(!el||!visible(el)||el.checkVisibility?.({opacityProperty:true,visibilityProperty:true})===false)return false;
  const r=el.getBoundingClientRect();
+ // The native top bar has a stable DOM id; trust its measured geometry,
+ // not its icon text (which can change with game themes and releases).
+ if(el.id==='topbar')return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight;
+ const text=el.textContent||'';
+ if(text.length>350||!clockMarker.test(text)||!moneyMarker.test(text)||!(balanceMarker.test(text)||temperatureMarker.test(text)))return false;
  return r.left>=-2&&r.left<=48&&r.top>=-2&&r.top<=48&&r.width>=100&&r.width<=innerWidth+2&&r.height>0&&r.height<=120;
 }
 function validHudAnchor(el){if(!visible(el))return false;const r=el.getBoundingClientRect();return r.left>=-2&&r.left<Math.min(600,innerWidth*.7)&&r.top>=-2&&r.top<100&&r.width>0&&r.width<=260&&r.height>0&&r.height<=75&&/^💰\uFE0F?\s*\d/u.test((el.textContent||'').trim());}
 function findGameHud(){
+ const nativeBar=document.getElementById?.('topbar');
+ if(validGameHud(nativeBar)){scanDelay=500;nextScan=0;return nativeBar;}
+ // Leave the previous text-based detection as a fallback for older layouts.
  if(gameHudEl&&validGameHud(gameHudEl)){scanDelay=500;return gameHudEl;}
  if(moneyEl&&validHudAnchor(moneyEl)){
   for(let el=moneyEl.parentElement,i=0;el&&el!==document.body&&i<8;el=el.parentElement,i++)if(validGameHud(el)){scanDelay=500;return el;}
@@ -480,6 +607,7 @@ function poll(){
 chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;let redraw=false;
  if(changes.akvTheme){applyHudTheme(changes.akvTheme.newValue);resizeHud();}
  if(changes.akvHudScale){hudPercent=changes.akvHudScale.newValue;resizeHud();}
+ if(changes.akvHudLayout){applyHudLayout(changes.akvHudLayout.newValue);resizeHud();}
  if(changes.akvCloud1993){
   const before=access();cloud=changes.akvCloud1993.newValue;
   if(before!==access()){
@@ -491,11 +619,15 @@ chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;l
  if(!access())for(const k of [KEY,BILLS_OWN,BILLS_CACHE])delete changes['p/'+profile+'/'+k];
  
  for(const k of [KEY,BILLS_OWN,BILLS_CACHE])changes[k]=changes['p/'+profile+'/'+k];if(changes[SHOW]){show=changes[SHOW].newValue!==false;redraw=true;}if(changes[KEY]){stats=changes[KEY].newValue||empty();redraw=true;}if(changes[BILLS_OWN]){billOwn=changes[BILLS_OWN].newValue||[];redraw=true;}if(changes[BILLS_CACHE]){billCache=changes[BILLS_CACHE].newValue||[];redraw=true;}if(redraw)render();});
-akvRuntimeGuard.read({akvCloud1993:null,akvHudScale:100,akvTheme:"dark",[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{hudPercent=s.akvHudScale;applyHudTheme(s.akvTheme);cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
+akvRuntimeGuard.read({akvCloud1993:null,akvHudScale:100,akvHudLayout:"three",akvTheme:"new-dark",[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{hudPercent=s.akvHudScale;applyHudTheme(s.akvTheme);applyHudLayout(s.akvHudLayout);cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
 const pollTimer=setInterval(poll,1000);
+// Poll the small, known DOM element to catch CSS-only fade animations.
+const supportTimer=setInterval(updateSupportHint,200);
 akvRuntimeGuard.signal.addEventListener('abort',()=>{
  clearInterval(pollTimer);
+ clearInterval(supportTimer);
  lease=null;profile=null;cloud=null;financeSample=null;
+ if(nunitoFace)try{document.fonts.delete(nunitoFace);}catch{}
  host?.remove();
 },{once:true});
 poll();akvRuntimeGuard.on(document,'visibilitychange',poll);akvRuntimeGuard.on(window,'focus',poll);akvRuntimeGuard.on(window,'blur',poll);akvRuntimeGuard.on(window,'resize',poll);

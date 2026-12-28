@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="lv"><head><meta charset="utf-8"><title>Akvārija statistika</title><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="theme.css"></head>
 <body class="popup">
-<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.11 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
+<header><h1 id="heading"><img src="icons/stats-48.png" width="20" height="20" alt="">Akvārija statistika</h1><small>2.0.26 beta</small><button id="full" class="icon-btn" type="button" title="Atvērt pilnā skatā" aria-label="Atvērt pilnā skatā" hidden>↗</button></header>
 <button type="button" class="action update-banner" id="availableUpdate" hidden></button>
 <section id="gate">
 <img src="icons/stats-128.png" width="72" height="72" alt="">
@@ -18,17 +18,24 @@
 <button id="settings"><span aria-hidden="true">⚙️</span>Iestatījumi</button>
 </nav>
 <section id="settingsView" hidden>
-<div class="setting-panel appearance"><h2><label for="akvTheme">Izskats</label></h2><select id="akvTheme"><option value="dark">🌙 Tumšais motīvs</option><option value="light">☀️ Gaišais motīvs</option></select></div>
-<div class="setting-panel" hidden id="adminPanel"><button class="action" id="admin">🛡️ Administratora panelis ↗</button></div>
-<div class="setting-panel"><h2>Mans konts</h2><p id="who"></p><p id="when"></p><button class="action" id="logout">Atvienot kontu</button><details><summary>Par datu glabāšanu</summary>Sinhronizējam 30 dienu statistiku un finanšu žurnālu, kā arī 90 dienu rēķinus. Twitch vārds un pēdējās pieslēgšanās laiks serverī saglabājas, kamēr ir reģistrācija vai spēles dati. Atvienojot kontu, uzskaite apstājas. Datu kopijas pārlūkā un serverī saglabājas.</details></div>
-<div class="setting-panel"><label class="check"><input type="checkbox" id="dailyVisible" checked disabled>Rādīt dienas statistiku spēlē</label>
+<div class="setting-panel appearance">
+<h2>Izskats un spēles panelis</h2>
+<label class="setting-field" for="akvTheme"><span>Motīvs</span>
+<select id="akvTheme"><option value="new-dark">🌙 Tumšais</option><option value="light">☀️ Gaišais</option></select></label>
+<div class="hud-settings">
+<label class="check"><input type="checkbox" id="dailyVisible" checked disabled>Rādīt dienas statistiku spēlē</label>
+<label class="setting-field" for="hudLayout"><span>Izkārtojums</span>
+<select id="hudLayout"><option value="three">3 rindas</option><option value="two">2 rindas</option></select></label>
+<p id="hudLayoutNote" class="mode-note" hidden>Divu rindu režīmā josla var kļūt platāka, lai fonts paliktu vismaz 11 px. Ļoti šaurā logā tā pielāgojas pieejamajam platumam.</p>
 <div class="hud-size">
-<label for="hudScale" title="100% atbilst spēles augšējās joslas platumam">Joslas platums</label>
+<label for="hudScale" title="100% atbilst spēles augšējās joslas mērķa platumam">Joslas platums</label>
 <output for="hudScale" id="hudPercent">100 %</output>
 <button type="button" id="hudReset" title="Atjaunot sākotnējo izmēru">Atiestatīt</button>
 <input id="hudScale" type="range" min="60" max="160" step="5" value="100">
+</div>
 </div></div>
-<div class="setting-panel"><details class="tracking-help"><summary>Kā darbojas automātiskā uzskaite?</summary>Ja spēle ir atvērta vairākās cilnēs vai ierīcēs, darbības uzskaita tikai tajā cilnē, kurā pašlaik spēlē. Sinhronizēto statistiku vari skatīt visās ierīcēs.</details></div>
+<div class="setting-panel"><h2>Mans konts</h2><p id="who"></p><p id="when"></p><button class="action" id="logout">Atvienot kontu</button><details><summary>Par datu glabāšanu</summary>Sinhronizējam 30 dienu statistiku un finanšu žurnālu, kā arī 90 dienu rēķinus. Twitch vārds un pēdējās pieslēgšanās laiks serverī saglabājas, kamēr ir reģistrācija vai spēles dati. Atvienojot kontu, uzskaite apstājas. Datu kopijas pārlūkā un serverī saglabājas.</details></div>
+<div class="setting-panel" hidden id="adminPanel"><button class="action" id="admin">🛡️ Administratora panelis ↗</button></div>
 <div class="setting-panel" id="dataPanel" hidden><details>
 <summary>Datu pārvaldība</summary>
 <p>Dzēš statistiku, darījumus, rēķinus un konta ierakstu no servera un dzēš kopiju šajā pārlūkā. Tas atvienos visas ierīces. Citās ierīcēs vecā kopija tiks dzēsta, kad pieslēgsies ar jaunāko versiju.</p>
@@ -36,6 +43,7 @@
 <button type="button" class="action" id="erase">Dzēst manus datus</button>
 </details></div>
 <div class="setting-panel" hidden id="legacy"><button class="action" id="claim" hidden>Piesaistīt manu veco vēsturi</button></div>
+<div class="setting-panel"><details class="tracking-help"><summary>Kā darbojas automātiskā uzskaite?</summary>Ja spēle ir atvērta vairākās cilnēs vai ierīcēs, darbības uzskaita tikai tajā cilnē, kurā pašlaik spēlē. Sinhronizēto statistiku vari skatīt visās ierīcēs.</details></div>
 </section>
 <section id="reportView" hidden><iframe id="report" title="Statistikas pārskats" src="about:blank"></iframe></section>
 </main>
