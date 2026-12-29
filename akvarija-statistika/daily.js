@@ -41,6 +41,15 @@ const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'nume
 const day=()=>dateFmt.format(new Date());
 const empty=()=>({day:day(),fish:0,pizza:0,mine:0,market:0,earned:0,spent:0,savedIn:0,savedOut:0,fishIncome:0,pizzaIncome:0,mineIncome:0,marketIncome:0,hospitalCount:0,hospitalNet:0,hospitalKnown:false,otherIncome:0});
 let stats=empty(),show=true,host=null,fields={},lastDay='',ready=false;
+let updateStatus=null;
+const UPDATE_KEY='akvUpdateStatusV1';
+function renderUpdateBadge(){
+ const badge=fields.updateBadge;if(!badge)return;
+ const current=chrome.runtime.getManifest().version;
+ const version=updateStatus?.installed===current&&updateStatus.available===true?updateStatus.version:null;
+ badge.hidden=!version;
+ if(version){const title='Pieejams atjauninājums '+version+' (tev ir '+current+'). Atvērt GitHub.';badge.title=title;badge.setAttribute('aria-label',title);}
+}
 let moneyEl=null,gameHudEl=null,hudBounds=null,nextScan=0,scanDelay=500;
 let marketMarkerEl=null,marketMode=false,nextMarketScan=0,lastGameHudWidth=null;
 let financeSample=null,lastHospitalSignature=null,lastSent=null,needsBaseline=true,lastFocus=null;
@@ -206,7 +215,7 @@ function buildHud(){
  const css=document.createElement('style');
  css.textContent=`
   *{box-sizing:border-box}
-  .panel{display:flex;flex-direction:column;align-items:stretch;
+  .panel{position:relative;display:flex;flex-direction:column;align-items:stretch;
    min-width:min(434px,calc(100vw - 24px));gap:3px;color:#f5efff;
    font:600 11.5px/1.2 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .panel{opacity:1;visibility:visible;transition:opacity 140ms ease,visibility 0s linear}
@@ -221,6 +230,9 @@ function buildHud(){
   .item{border-radius:14px;background:#ffffff0b;padding:0 4px;min-height:22px;flex:1 0 auto}
   .counts .item{flex:1 1 0;min-width:max-content}
   .row[hidden]{display:none}
+  .updateBadge{position:absolute;bottom:-5px;right:-5px;z-index:3;display:grid;place-items:center;width:18px;height:18px;border:1px solid #fff1a6;border-radius:50%;background:#ffcf56;color:#382600;font:900 13px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 5px #0009;pointer-events:auto;cursor:pointer}
+  .updateBadge[hidden]{display:none}
+  .updateBadge:hover,.updateBadge:focus-visible{background:#ffe28c;outline:2px solid #fff2bb;outline-offset:1px}
   :host([data-akv-layout="two"]) .counts .item{flex:1 0 auto;min-width:auto}
   .income .item{gap:3px}
   .coin{width:.78em;height:.78em;flex:none;border-radius:50%;background:#ffcf56;border:1px solid #ffdf86;box-shadow:inset 0 0 0 1px #b8761d;display:grid;place-items:center}
@@ -326,6 +338,9 @@ function buildHud(){
   ['savings','🏦','Krājkonta izmaiņas'],['net','Σ','Dienas bilance']
  ]);
  footer.append(makeBillHud());
+ const badge=document.createElement('a');badge.className='updateBadge';badge.hidden=true;badge.textContent='!';badge.href='https://github.com/audzeejs/akvarija-statistika#readme';badge.target='_blank';badge.rel='noopener noreferrer';
+ for(const event of ['pointerdown','pointerup','click'])badge.addEventListener(event,e=>e.stopPropagation());
+ fields.updateBadge=badge;panel.append(badge);renderUpdateBadge();
  hudRows={counts,income,finance:footer};
  applyHudLayout(hudLayout);
  root.append(css,panel);
@@ -605,6 +620,7 @@ function poll(){
   }
  }catch(e){/* Never interfere with the game. */}}
 chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;let redraw=false;
+ if(changes[UPDATE_KEY]){updateStatus=changes[UPDATE_KEY].newValue;renderUpdateBadge();}
  if(changes.akvTheme){applyHudTheme(changes.akvTheme.newValue);resizeHud();}
  if(changes.akvHudScale){hudPercent=changes.akvHudScale.newValue;resizeHud();}
  if(changes.akvHudLayout){applyHudLayout(changes.akvHudLayout.newValue);resizeHud();}
@@ -619,7 +635,7 @@ chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;l
  if(!access())for(const k of [KEY,BILLS_OWN,BILLS_CACHE])delete changes['p/'+profile+'/'+k];
  
  for(const k of [KEY,BILLS_OWN,BILLS_CACHE])changes[k]=changes['p/'+profile+'/'+k];if(changes[SHOW]){show=changes[SHOW].newValue!==false;redraw=true;}if(changes[KEY]){stats=changes[KEY].newValue||empty();redraw=true;}if(changes[BILLS_OWN]){billOwn=changes[BILLS_OWN].newValue||[];redraw=true;}if(changes[BILLS_CACHE]){billCache=changes[BILLS_CACHE].newValue||[];redraw=true;}if(redraw)render();});
-akvRuntimeGuard.read({akvCloud1993:null,akvHudScale:100,akvHudLayout:"three",akvTheme:"new-dark",[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{hudPercent=s.akvHudScale;applyHudTheme(s.akvTheme);applyHudLayout(s.akvHudLayout);cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
+akvRuntimeGuard.read({[UPDATE_KEY]:null,akvCloud1993:null,akvHudScale:100,akvHudLayout:"three",akvTheme:"new-dark",[SHOW]:true,[MODE]:null,akvTrackHere:true}).then(s=>{updateStatus=s[UPDATE_KEY];hudPercent=s.akvHudScale;applyHudTheme(s.akvTheme);applyHudLayout(s.akvHudLayout);cloud=s.akvCloud1993;modeReady=true;show=s[SHOW]!==false;ready=true;render();document.dispatchEvent(new Event('akv-statistics-activity-ready-v188'));document.dispatchEvent(new Event('akv-statistics-finance-ready-v187'));poll();}).catch(()=>{ready=true;render();refreshDay();});
 const pollTimer=setInterval(poll,1000);
 // Poll the small, known DOM element to catch CSS-only fade animations.
 const supportTimer=setInterval(updateSupportHint,200);

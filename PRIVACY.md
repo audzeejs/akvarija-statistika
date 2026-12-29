@@ -30,6 +30,10 @@ Kontu un spēles datus apstrādājam, lai nodrošinātu tavu pieprasīto statist
 
 Paplašinājums saglabā statistikas kopiju arī pārlūkā. Serveri izmitina Webdock Dānijā. Projekta administrators panelī var redzēt Twitch lietotājvārdu, sesijas statusu, pēdējās pieslēgšanās laiku, paplašinājuma versiju un to, kādu veidu dati ir saglabāti. Lai pārbaudītu sinhronizāciju un palīdzētu novērst kļūdas, administrators var izvēlēties dienu pēdējo 30 dienu laikā un redzēt katra konta aktivitāšu skaitu, spēles naudas ienākumus, izdevumus, neto summu, neapstiprināto ienākumu summu, darījumu un rēķinu nolasījumu skaitu, kā arī atšķirības starp dienas kopsavilkumu un žurnālu. Šis pārskats nav publisks. Servera uzturētājam ir tehniska piekļuve arī datubāzei un tās rezerves kopijām.
 
+## Versiju pārbaude
+
+Paplašinājums periodiski nolasa publisku versijas failu GitHub (raw.githubusercontent.com), lai paziņotu par jaunāku versiju. Šajā pieprasījumā netiek nosūtīta spēles statistika, Twitch konta dati vai sīkdatnes. GitHub saņem parasto tīkla pieprasījuma informāciju, piemēram, IP adresi.
+
 ## Datu dzēšana un tavas tiesības
 
 Atver Iestatījumi → Datu pārvaldība → Dzēst manus datus. Tas dzēs tavu konta ierakstu un spēles datus no aktīvās datubāzes, iztīrīs kopiju šajā pārlūkā un atvienos visas ierīces. Citā ierīcē vietējā kopija tiks iztīrīta, kad pieslēgsies ar jaunāko versiju.

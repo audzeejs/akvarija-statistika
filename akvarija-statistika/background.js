@@ -230,3 +230,5 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
 });
 importScripts('cloud.js');
 importScripts('toolbar.js');
+
+importScripts('update-check.js');

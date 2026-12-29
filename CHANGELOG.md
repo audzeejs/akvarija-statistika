@@ -1,5 +1,12 @@
 # Versiju vēsture
 
+## 2.0.27 beta (29.12.2026.)
+
+- Automātiska jaunākās versijas pārbaude GitHub ik pēc 30 minūtēm.
+- Dzeltena izsaukuma zīme spēles statistikas paneļa apakšējā labajā stūrī, ja pieejams atjauninājums. Nospiežot zīmi, atveras GitHub lejupielādes lapa.
+- Atjauninājuma paziņojums arī paplašinājuma izvēlnē.
+- VirusTotal pārbaude: [0/66 detekciju](https://www.virustotal.com/gui/file/c420c0c576d7c40f11161a31e06d2e72dd0cb7cb93940c7ab36779e3c47429a8).
+
 ## 2.0.26 beta (28.12.2026.)
 
 - Tumšais un gaišais motīvs; Nunito Bold fonts tumšajā motīvā.

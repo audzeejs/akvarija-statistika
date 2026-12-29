@@ -1,10 +1,10 @@
 <img src="akvarija-statistika/icons/stats-128.png" width="72" alt="">
 
-# Akvārija statistika · 2.0.26 beta
+# Akvārija statistika · 2.0.27 beta
 
 Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](https://akvarijs.uzkapajam.lv/).
 
-**[Lejupielādēt 2.0.26 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.26-beta-IESTATIJUMI.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
+**[Lejupielādēt 2.0.27 beta ZIP](https://github.com/audzeejs/akvarija-statistika/raw/main/downloads/Akvarija-Statistika-v2.0.27-beta-ATJAUNINAJUMI.zip)** · [Uzstādīšana](#uzstādīšana) · [Versiju vēsture](CHANGELOG.md) · [Privātums](PRIVACY.md) · [Drošība un pārbaudes](#drošība-un-pārbaudes)
 
 | Statistika | Finanses | Rēķini |
 | --- | --- | --- |
@@ -19,6 +19,8 @@ Seko līdzi dienas darbiem, peļņai un rēķiniem, kamēr spēlē [Akvāriju](h
 Dienas bilance ir ienākumi mīnus izdevumi. Piemērā 3000 − 800 = **+2200**. Krājkonta izmaiņas redzamas atsevišķi. Pie ⚡ pirmā summa ir par elektrību, otrā – par apsaimniekošanu.
 
 Sadaļā **Izskats un spēles panelis** vari izvēlēties tumšo vai gaišo motīvu, divu vai trīs rindu izkārtojumu un pielāgot joslas platumu. Lai atjaunotu rēķinu summas, spēles telefonā atver **Rēķini**.
+
+Ja pieejama jauna versija, joslas apakšējā labajā stūrī parādās dzeltena izsaukuma zīme. Nospied to, lai atvērtu lejupielādes lapu GitHub.
 
 ## Uzstādīšana
 
@@ -50,9 +52,9 @@ Aizstāj vecos failus esošajā mapē. Pārlūka paplašinājumu lapā pie Akvā
 
 ## Drošība un pārbaudes
 
-✅ **2.0.26 beta · VirusTotal pārbaude (28.12.2026.)**
+✅ **2.0.27 beta · VirusTotal pārbaude (29.12.2026.)**
 
-**[0/61 detekciju](https://www.virustotal.com/gui/file/943bbb2f382956c33b38fcda6299fce1372b8a6d85a6ade85b17db502a86898e)**
+**[0/66 detekciju](https://www.virustotal.com/gui/file/c420c0c576d7c40f11161a31e06d2e72dd0cb7cb93940c7ab36779e3c47429a8)**
 
 ## Dati un atbalsts
 
