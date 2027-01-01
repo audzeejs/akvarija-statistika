@@ -1,5 +1,11 @@
 # Versiju vēsture
 
+## 2.0.28 beta (01.01.2027.)
+
+- Atjaunota statistikas joslas darbība pēc spēles WebSocket adreses izmaiņām.
+- Atbalstīti mainīgi WebSocket vaicājuma parametri, saglabājot spēles domēna, protokola un adreses ceļa pārbaudes.
+- VirusTotal pārbaude: [0/66 detekciju](https://www.virustotal.com/gui/file/0ad521b238429d82c24d06b0a66733d8d75eb299c62846177ffbca76a53cee34).
+
 ## 2.0.27 beta (29.12.2026.)
 
 - Automātiska jaunākās versijas pārbaude GitHub ik pēc 30 minūtēm.

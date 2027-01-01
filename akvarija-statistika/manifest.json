@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Akvārija statistika",
   "description": "Spēles dienas statistika, finanses un rēķini ar Twitch pieslēgšanos un sinhronizāciju Akvārija statistikas serverī.",
-  "version": "2.0.27",
+  "version": "2.0.28",
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
@@ -65,7 +65,7 @@
     "https://akvastats.vps.webdock.cloud/*",
     "https://raw.githubusercontent.com/*"
   ],
-  "version_name": "2.0.27 beta",
+  "version_name": "2.0.28 beta",
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'self'; connect-src 'self' https://akvastats.vps.webdock.cloud https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'"
   },
